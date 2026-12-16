@@ -76,37 +76,37 @@
     "  float t = u_time;",
     "",
     "  vec3 base   = vec3(0.047, 0.051, 0.062);",
-    "  vec3 relief = vec3(0.088, 0.102, 0.132);",
-    "  vec3 copper = vec3(0.62, 0.34, 0.14);",
-    "  vec3 amber  = vec3(0.91, 0.706, 0.424);",
+    "  vec3 relief = vec3(0.064, 0.072, 0.090);",
+    "  vec3 copper = vec3(0.56, 0.31, 0.14);",
+    "  vec3 amber  = vec3(0.86, 0.66, 0.39);",
     "",
-    "  vec2 sp = p * 1.95 + vec2(t * 0.036, -t * 0.024 - u_scroll * 0.45);",
+    "  vec2 sp = p * 1.95 + vec2(t * 0.010, -t * 0.007 - u_scroll * 0.18);",
     "  vec2 warp = vec2(",
-    "    fbm(sp * 0.78 + vec2(t * 0.032, 0.0)),",
-    "    fbm(sp * 0.78 + vec2(4.1, -t * 0.028))",
+    "    fbm(sp * 0.78 + vec2(t * 0.009, 0.0)),",
+    "    fbm(sp * 0.78 + vec2(4.1, -t * 0.008))",
     "  );",
-    "  float h = fbm(sp + 0.55 * warp);",
-    "  // Subtle elevation lift under pointer",
-    "  h += exp(-dMouse * 3.4) * 0.12;",
+    "  float h = fbm(sp + 0.52 * warp);",
+    "  // Whisper-soft elevation lift under pointer",
+    "  h += exp(-dMouse * 3.4) * 0.05;",
     "",
     "  float freq = 13.5;",
     "  float minorBand = abs(fract(h * freq) - 0.5) * 2.0;",
     "  float majorBand = abs(fract(h * (freq * 0.25)) - 0.5) * 2.0;",
-    "  float minorLine = 1.0 - smoothstep(0.0, 0.085, minorBand);",
-    "  float majorLine = 1.0 - smoothstep(0.0, 0.105, majorBand);",
+    "  float minorLine = 1.0 - smoothstep(0.0, 0.075, minorBand);",
+    "  float majorLine = 1.0 - smoothstep(0.0, 0.095, majorBand);",
     "",
     "  // Deep obsidian-to-slate elevation tint",
     "  vec3 col = mix(base, relief, smoothstep(0.24, 0.84, h));",
     "",
-    "  // Backlit warmth concentrated around cursor + upper-right hero corner",
-    "  float cornerGlow = exp(-length(p - vec2(0.55 * aspect.x, 0.38)) * 1.55);",
-    "  float lightField = 0.28 + 0.78 * exp(-dMouse * 2.15) + 0.35 * cornerGlow;",
-    "  float audioLift = 1.0 + u_pulse * 0.22;",
+    "  // Quiet backlit warmth concentrated around cursor + upper-right hero corner",
+    "  float cornerGlow = exp(-length(p - vec2(0.55 * aspect.x, 0.38)) * 1.65);",
+    "  float lightField = 0.16 + 0.40 * exp(-dMouse * 2.3) + 0.18 * cornerGlow;",
+    "  float audioLift = 1.0 + u_pulse * 0.07;",
     "",
-    "  col += copper * minorLine * 0.28 * lightField * audioLift;",
-    "  col += amber  * majorLine * 0.52 * lightField * audioLift;",
-    "  col += amber  * exp(-dMouse * 3.0) * 0.095;",
-    "  col += amber  * cornerGlow * 0.075;",
+    "  col += copper * minorLine * 0.14 * lightField * audioLift;",
+    "  col += amber  * majorLine * 0.26 * lightField * audioLift;",
+    "  col += amber  * exp(-dMouse * 3.2) * 0.04;",
+    "  col += amber  * cornerGlow * 0.035;",
     "",
     "  // Gentle edge vignette so cards stay high-contrast",
     "  float vig = smoothstep(1.38, 0.26, length(p * vec2(0.82, 1.04)));",
@@ -196,9 +196,9 @@
   function render(now) {
     resize();
     var elapsed = (now - startAt) * 0.001;
-    mx += (tx - mx) * 0.07;
-    my += (ty - my) * 0.07;
-    smoothScroll += (scrollNorm - smoothScroll) * 0.08;
+    mx += (tx - mx) * 0.045;
+    my += (ty - my) * 0.045;
+    smoothScroll += (scrollNorm - smoothScroll) * 0.06;
 
     // Gentle 126-BPM glow breathe when soundtrack is active
     var audioOn = globalThis.PORTFOLIO_AUDIO && globalThis.PORTFOLIO_AUDIO.isPlaying();
