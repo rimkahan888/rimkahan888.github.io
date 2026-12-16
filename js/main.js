@@ -10,8 +10,6 @@
   var projectsSection = document.getElementById("projects");
   var statTotal = document.getElementById("stat-total");
   var statLive = document.getElementById("stat-live");
-  var filterCount = document.getElementById("filter-count");
-  var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
   var yearEl = document.getElementById("year");
 
   var modal = document.getElementById("modal");
@@ -24,7 +22,6 @@
   var modalTags = document.getElementById("modal-tags");
   var modalActions = document.getElementById("modal-actions");
 
-  var activeFilter = "all";
   var currentPage = 1;
   var lastTrigger = null;
   var audio = globalThis.PORTFOLIO_AUDIO;
@@ -163,12 +160,6 @@
     }
   });
 
-  function matchesFilter(p) {
-    if (activeFilter === "all") return true;
-    if (activeFilter === "live") return Boolean(p.live);
-    return p.category === activeFilter;
-  }
-
   function goToPage(page, shouldScroll) {
     currentPage = page;
     if (audio) audio.playFilter();
@@ -230,17 +221,12 @@
   }
 
   function render() {
-    var visible = projects.filter(matchesFilter);
-    var totalPages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    var totalPages = Math.max(1, Math.ceil(projects.length / PER_PAGE));
     if (currentPage > totalPages) currentPage = totalPages;
     if (currentPage < 1) currentPage = 1;
 
     var startIdx = (currentPage - 1) * PER_PAGE;
-    var pageItems = visible.slice(startIdx, startIdx + PER_PAGE);
-
-    if (filterCount) {
-      filterCount.textContent = "";
-    }
+    var pageItems = projects.slice(startIdx, startIdx + PER_PAGE);
 
     grid.innerHTML = "";
     pageItems.forEach(function (p, idx) {
@@ -348,18 +334,6 @@
 
     renderPagination(totalPages);
   }
-
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      activeFilter = btn.dataset.filter || "all";
-      currentPage = 1;
-      if (audio) audio.playFilter();
-      filterBtns.forEach(function (b) {
-        b.setAttribute("aria-selected", String(b === btn));
-      });
-      render();
-    });
-  });
 
   render();
 })();
