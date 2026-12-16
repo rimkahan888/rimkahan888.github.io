@@ -1,558 +1,265 @@
 (function () {
-  var projects = (globalThis.PORTFOLIO_PROJECTS || []).filter(function (project) {
-    return project && project.id && project.name && project.summary;
+  var projects = (globalThis.PORTFOLIO_PROJECTS || []).filter(function (p) {
+    return p && p.id && p.name;
   });
 
-  var ICONS = {
-    "prompt-folio": "i-prompt",
-    sdlc: "i-flow",
-    "rat-race-escape": "i-board",
-    "ui-ux-pro-max": "i-swatch",
-  };
+  var grid = document.getElementById("project-grid");
+  var statTotal = document.getElementById("stat-total");
+  var statLive = document.getElementById("stat-live");
+  var filterCount = document.getElementById("filter-count");
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var yearEl = document.getElementById("year");
 
-  var app = document.getElementById("app");
-  var list = document.getElementById("project-list");
-  var panel = document.getElementById("panel");
-  var panelTitle = document.getElementById("panel-title");
-  var panelDetail = document.getElementById("panel-detail");
-  var panelTags = document.getElementById("panel-tags");
-  var panelLinks = document.getElementById("panel-links");
-  var panelClose = document.getElementById("panel-close");
-  var themeButton = document.getElementById("theme-toggle");
-  var help = document.getElementById("help");
-  var helpOpen = document.getElementById("help-open");
-  var helpClose = document.getElementById("help-close");
-  var cardSlider = document.getElementById("card-size");
-  var panelSlider = document.getElementById("panel-size");
-  var cardValue = document.getElementById("card-size-value");
-  var panelValue = document.getElementById("panel-size-value");
-  var toastOk = document.getElementById("toast-ok");
-  var toastErr = document.getElementById("toast-err");
-  var toastOkText = document.getElementById("toast-ok-text");
-  var toastErrText = document.getElementById("toast-err-text");
-  var themeColor = document.querySelector('meta[name="theme-color"]');
+  var modal = document.getElementById("modal");
+  var modalDialog = modal.querySelector(".modal-dialog");
+  var modalMedia = document.getElementById("modal-media");
+  var modalNum = document.getElementById("modal-num");
+  var modalStatus = document.getElementById("modal-status");
+  var modalTitle = document.getElementById("modal-title");
+  var modalDetail = document.getElementById("modal-detail");
+  var modalTags = document.getElementById("modal-tags");
+  var modalActions = document.getElementById("modal-actions");
 
-  var cards = [];
-  var current = -1;
-  var openIndex = -1;
-  var restoreFocus = null;
-  var toastTimer = 0;
-  var resizeTimer = 0;
-  var pendingOpen = 0;
-  var flashTimers = new WeakMap();
+  var activeFilter = "all";
+  var lastTrigger = null;
 
-  function icon(id) {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "icon");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("width", "24");
-    svg.setAttribute("height", "24");
-    var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", "#" + id);
-    svg.appendChild(use);
-    return svg;
-  }
-
-  function safeUrl(value) {
-    try {
-      var url = new URL(value);
-      if (url.protocol === "https:" || url.protocol === "http:") return url.href;
-    } catch (error) {
-      return "";
-    }
-    return "";
-  }
-
-  function reducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-
-  function narrow() {
-    return window.matchMedia("(max-width: 599px)").matches;
-  }
-
-  function store(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (error) {
-      /* private mode and blocked storage still leave the control working */
-    }
-  }
-
-  function readNumber(key, fallback, min, max) {
-    try {
-      var raw = localStorage.getItem(key);
-      if (raw === null || raw === "") return fallback;
-      var number = Number(raw);
-      if (!Number.isFinite(number)) return fallback;
-      return Math.min(max, Math.max(min, number));
-    } catch (error) {
-      return fallback;
-    }
-  }
-
-  function paintSlider(input) {
-    var min = Number(input.min);
-    var max = Number(input.max);
-    var pct = ((Number(input.value) - min) / (max - min)) * 100;
-    input.style.setProperty("--fill", pct + "%");
-    input.setAttribute("aria-valuenow", input.value);
-  }
-
-  function applyCardSize(value, persist) {
-    var size = Math.min(140, Math.max(80, Number(value)));
-    document.documentElement.style.setProperty("--card-scale", String(size / 100));
-    cardSlider.value = String(size);
-    cardValue.textContent = size + "%";
-    paintSlider(cardSlider);
-    if (persist) store("jk-card-size", String(size));
-  }
-
-  function applyPanelSize(value, persist) {
-    var size = Math.min(70, Math.max(30, Number(value)));
-    document.documentElement.style.setProperty("--panel-size", size + "%");
-    document.documentElement.style.setProperty("--panel-h", size + "dvh");
-    panelSlider.value = String(size);
-    panelValue.textContent = size + "%";
-    paintSlider(panelSlider);
-    if (persist) store("jk-panel-size", String(size));
-  }
-
-  function markResizing() {
-    document.documentElement.classList.add("is-resizing");
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(function () {
-      document.documentElement.classList.remove("is-resizing");
-    }, 180);
-  }
-
-  function setTheme(theme) {
-    var next = theme === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    var toLight = next === "dark";
-    themeButton.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
-    themeButton.setAttribute("aria-label", toLight ? "Switch to light theme" : "Switch to dark theme");
-    var use = themeButton.querySelector("use");
-    if (use) use.setAttribute("href", toLight ? "#i-sun" : "#i-moon");
-    if (themeColor) themeColor.setAttribute("content", next === "light" ? "#F4F1EA" : "#101412");
-    store("jk-theme", next);
-  }
-
-  function toggleTheme() {
-    var currentTheme = document.documentElement.getAttribute("data-theme");
-    setTheme(currentTheme === "light" ? "dark" : "light");
-  }
-
-  function cardText(project) {
-    var lines = [project.name, project.summary, "", (project.tags || []).join(", ")];
-    var live = safeUrl(project.live);
-    var repo = safeUrl(project.repo);
-    if (live || repo) lines.push("");
-    if (live) lines.push("Live: " + live);
-    if (repo) lines.push("Repo: " + repo);
-    return lines.join("\n");
-  }
-
-  function legacyCopy(text) {
-    var previous = document.activeElement;
-    var area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.top = "0";
-    area.style.left = "0";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-    var ok = false;
-    try {
-      ok = document.execCommand("copy");
-    } catch (error) {
-      ok = false;
-    }
-    area.remove();
-    if (previous && typeof previous.focus === "function") previous.focus();
-    return ok;
-  }
-
-  function writeClipboard(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return new Promise(function (resolve) {
-        var settled = false;
-        var timer = window.setTimeout(function () {
-          if (settled) return;
-          settled = true;
-          resolve(legacyCopy(text));
-        }, 1000);
-        navigator.clipboard.writeText(text).then(
-          function () {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timer);
-            resolve(true);
-          },
-          function () {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timer);
-            resolve(legacyCopy(text));
-          }
-        );
-      });
-    }
-    return Promise.resolve(legacyCopy(text));
-  }
-
-  function showToast(kind, message) {
-    var box = kind === "ok" ? toastOk : toastErr;
-    var text = kind === "ok" ? toastOkText : toastErrText;
-    var other = kind === "ok" ? toastErr : toastOk;
-    other.hidden = true;
-    text.textContent = "";
-    box.hidden = false;
-    window.requestAnimationFrame(function () {
-      text.textContent = message;
-    });
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      box.hidden = true;
-    }, 3200);
-  }
-
-  function flash(card) {
-    card.classList.add("is-copied");
-    window.clearTimeout(flashTimers.get(card));
-    flashTimers.set(
-      card,
-      window.setTimeout(function () {
-        card.classList.remove("is-copied");
-      }, 700)
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  if (statTotal) statTotal.textContent = String(projects.length);
+  if (statLive) {
+    statLive.textContent = String(
+      projects.filter(function (p) {
+        return Boolean(p.live);
+      }).length
     );
   }
 
-  function copyCard(project, card) {
-    writeClipboard(cardText(project)).then(
-      function (ok) {
-        if (!ok) {
-          showToast("err", "Could not copy");
-          return;
-        }
-        flash(card);
-        showToast("ok", "Copied");
-      },
-      function () {
-        showToast("err", "Could not copy");
-      }
-    );
+  function statusInfo(p) {
+    if (p.live) return { label: "Live", cls: "badge is-live" };
+    if (p.repo) return { label: "On GitHub", cls: "badge" };
+    return { label: "Showcase", cls: "badge" };
   }
 
-  function linkAnchor(label, url, symbol) {
-    var anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.target = "_blank";
-    anchor.rel = "noopener noreferrer";
-    anchor.appendChild(icon(symbol));
-    var copy = document.createElement("span");
-    copy.className = "link-copy";
-    var name = document.createElement("span");
-    name.className = "link-label";
-    name.textContent = label;
-    var address = document.createElement("span");
-    address.className = "link-url";
-    address.textContent = url;
-    copy.appendChild(name);
-    copy.appendChild(address);
-    anchor.appendChild(copy);
-    return anchor;
-  }
-
-  function fillPanel(project) {
-    panelTitle.textContent = project.name;
-    panelDetail.textContent = project.detail || project.summary;
-    panelTags.replaceChildren();
-    (project.tags || []).forEach(function (tag) {
-      var item = document.createElement("li");
-      item.className = "tag";
-      item.textContent = tag;
-      panelTags.appendChild(item);
-    });
-    panelLinks.replaceChildren();
-    var live = safeUrl(project.live);
-    var repo = safeUrl(project.repo);
-    if (live) panelLinks.appendChild(linkAnchor("Live site", live, "i-external"));
-    if (repo) panelLinks.appendChild(linkAnchor("Repository", repo, "i-github"));
-  }
-
-  function setCurrent(index) {
-    current = index;
-    cards.forEach(function (card, cardIndex) {
-      card.classList.toggle("is-current", cardIndex === index);
-    });
-  }
-
-  function scheduleOpen(index) {
-    window.clearTimeout(pendingOpen);
-    setCurrent(index);
-    if (cards[index]) cards[index].focus({ preventScroll: true });
-    pendingOpen = window.setTimeout(function () {
-      openPanel(index);
-    }, 220);
-  }
-
-  function openPanel(index, focusTarget) {
-    window.clearTimeout(pendingOpen);
-    var project = projects[index];
-    if (!project) return;
-    setCurrent(index);
-    openIndex = index;
-    fillPanel(project);
-    cards.forEach(function (card, cardIndex) {
-      var active = cardIndex === index;
-      card.classList.toggle("is-active", active);
-      card.setAttribute("aria-expanded", active ? "true" : "false");
-    });
-    panel.removeAttribute("inert");
-    panel.setAttribute("aria-hidden", "false");
-    app.classList.add("is-open");
-    if (location.hash !== "#" + project.id) {
-      history.replaceState(null, "", "#" + project.id);
+  function buildMedia(p) {
+    if (p.thumb) {
+      var img = document.createElement("img");
+      img.src = p.thumb;
+      img.alt = "Preview of " + p.name;
+      img.loading = "lazy";
+      img.decoding = "async";
+      return img;
     }
-    var card = cards[index];
-    restoreFocus = card;
-    card.focus({ preventScroll: true });
-    card.scrollIntoView({
-      block: narrow() ? "start" : "nearest",
-      inline: "nearest",
-      behavior: reducedMotion() ? "auto" : "smooth",
+    var plate = document.createElement("div");
+    plate.className = "thumb-plate";
+    plate.style.background = p.plate || "linear-gradient(135deg, #242019, #141519)";
+
+    var code = document.createElement("span");
+    code.className = "thumb-plate-code";
+    code.textContent = (p.tags && p.tags[0]) || "Project";
+
+    var title = document.createElement("span");
+    title.className = "thumb-plate-title";
+    title.textContent = p.name;
+
+    plate.appendChild(code);
+    plate.appendChild(title);
+    return plate;
+  }
+
+  function openModal(p, trigger) {
+    lastTrigger = trigger || null;
+    modalMedia.innerHTML = "";
+    modalMedia.appendChild(buildMedia(p));
+
+    modalNum.textContent = "PROJECT " + (p.num || "");
+    var st = statusInfo(p);
+    modalStatus.textContent = st.label;
+    modalStatus.className = st.cls;
+
+    modalTitle.textContent = p.name;
+    modalDetail.textContent = p.detail || p.summary || "";
+
+    modalTags.innerHTML = "";
+    (p.tags || []).forEach(function (t) {
+      var li = document.createElement("li");
+      li.textContent = t;
+      modalTags.appendChild(li);
     });
-    if (focusTarget !== "card") {
-      window.setTimeout(function () {
-        if (openIndex === index) panelClose.focus();
-      }, reducedMotion() ? 0 : 260);
+
+    modalActions.innerHTML = "";
+    if (p.live) {
+      var liveA = document.createElement("a");
+      liveA.className = "cta-primary";
+      liveA.href = p.live;
+      liveA.target = "_blank";
+      liveA.rel = "noopener noreferrer";
+      liveA.textContent = "Launch Live App ↗";
+      modalActions.appendChild(liveA);
+    }
+    if (p.repo) {
+      var repoA = document.createElement("a");
+      repoA.className = p.live ? "cta-secondary" : "cta-primary";
+      repoA.href = p.repo;
+      repoA.target = "_blank";
+      repoA.rel = "noopener noreferrer";
+      repoA.textContent = "View on GitHub ↗";
+      modalActions.appendChild(repoA);
+    }
+    if (!p.live && !p.repo) {
+      var note = document.createElement("span");
+      note.className = "btn-muted";
+      note.textContent = "Deployment link coming soon.";
+      modalActions.appendChild(note);
+    }
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalDialog.focus();
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
     }
   }
 
-  function closePanel() {
-    if (openIndex < 0 && !app.classList.contains("is-open")) return;
-    openIndex = -1;
-    cards.forEach(function (card) {
-      card.classList.remove("is-active");
-      card.setAttribute("aria-expanded", "false");
-    });
-    panel.setAttribute("aria-hidden", "true");
-    panel.setAttribute("inert", "");
-    app.classList.remove("is-open");
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-    var back = restoreFocus;
-    restoreFocus = null;
-    if (back && typeof back.focus === "function") back.focus({ preventScroll: true });
-  }
+  modal.addEventListener("click", function (e) {
+    if (e.target.hasAttribute("data-close")) closeModal();
+  });
 
-  function move(delta) {
-    if (!projects.length) return;
-    var base = current < 0 ? (delta > 0 ? -1 : 0) : current;
-    var next = (base + delta + projects.length) % projects.length;
-    if (app.classList.contains("is-open")) {
-      openPanel(next, "card");
-      return;
-    }
-    setCurrent(next);
-    var card = cards[next];
-    card.focus({ preventScroll: true });
-    card.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: reducedMotion() ? "auto" : "smooth",
-    });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  function matchesFilter(p) {
+    if (activeFilter === "all") return true;
+    if (activeFilter === "live") return Boolean(p.live);
+    return p.category === activeFilter;
   }
 
   function render() {
-    list.replaceChildren();
-    cards = [];
-    if (!projects.length) {
-      var empty = document.createElement("li");
-      empty.textContent = "No projects yet. Add one in js/projects.js.";
-      list.appendChild(empty);
-      return;
+    var visible = projects.filter(matchesFilter);
+    if (filterCount) {
+      filterCount.textContent = visible.length + " of " + projects.length;
     }
-    projects.forEach(function (project, index) {
-      var item = document.createElement("li");
+
+    grid.innerHTML = "";
+    visible.forEach(function (p) {
       var card = document.createElement("article");
       card.className = "card";
-      card.id = project.id;
-      card.tabIndex = 0;
-      card.setAttribute("aria-labelledby", project.id + "-title");
-      card.setAttribute("aria-expanded", "false");
+      card.id = p.id;
 
-      var top = document.createElement("div");
-      top.className = "card-top";
-      var mark = document.createElement("span");
-      mark.className = "mark";
-      mark.appendChild(icon(ICONS[project.id] || "i-code"));
-      var tools = document.createElement("div");
-      tools.className = "card-tools";
+      var thumbWrap = document.createElement("div");
+      thumbWrap.className = "card-thumb";
+      thumbWrap.setAttribute("role", "button");
+      thumbWrap.setAttribute("tabindex", "0");
+      thumbWrap.setAttribute("aria-label", "Inspect " + p.name);
+      thumbWrap.appendChild(buildMedia(p));
 
-      var repo = safeUrl(project.repo);
-      var live = safeUrl(project.live);
-      if (repo) {
-        var repoLink = document.createElement("a");
-        repoLink.className = "icon-btn";
-        repoLink.href = repo;
-        repoLink.target = "_blank";
-        repoLink.rel = "noopener noreferrer";
-        repoLink.setAttribute("aria-label", project.name + " repository, opens in a new tab");
-        repoLink.appendChild(icon("i-github"));
-        tools.appendChild(repoLink);
-      }
-      if (live) {
-        var liveLink = document.createElement("a");
-        liveLink.className = "icon-btn";
-        liveLink.href = live;
-        liveLink.target = "_blank";
-        liveLink.rel = "noopener noreferrer";
-        liveLink.setAttribute("aria-label", project.name + " live site, opens in a new tab");
-        liveLink.appendChild(icon("i-external"));
-        tools.appendChild(liveLink);
-      }
-      top.appendChild(mark);
-      top.appendChild(tools);
+      var overlay = document.createElement("div");
+      overlay.className = "thumb-overlay";
 
-      var title = document.createElement("h3");
-      title.id = project.id + "-title";
-      title.textContent = project.name;
+      var numPill = document.createElement("span");
+      numPill.className = "num-pill";
+      numPill.textContent = p.num || "";
+      overlay.appendChild(numPill);
+
+      var st = statusInfo(p);
+      var badge = document.createElement("span");
+      badge.className = st.cls;
+      badge.textContent = st.label;
+      overlay.appendChild(badge);
+
+      thumbWrap.appendChild(overlay);
+      thumbWrap.addEventListener("click", function () {
+        openModal(p, thumbWrap);
+      });
+      thumbWrap.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openModal(p, thumbWrap);
+        }
+      });
+
+      var body = document.createElement("div");
+      body.className = "card-body";
+
+      var titleRow = document.createElement("div");
+      titleRow.className = "card-title-row";
+      var h3 = document.createElement("h3");
+      h3.className = "card-title";
+      h3.textContent = p.name;
+      titleRow.appendChild(h3);
+
       var summary = document.createElement("p");
-      summary.className = "summary";
-      summary.textContent = project.summary;
+      summary.className = "card-summary";
+      summary.textContent = p.summary || "";
+
       var tags = document.createElement("ul");
       tags.className = "tags";
-      (project.tags || []).forEach(function (tag) {
-        var tagItem = document.createElement("li");
-        tagItem.className = "tag";
-        tagItem.textContent = tag;
-        tags.appendChild(tagItem);
-      });
-      var hint = document.createElement("span");
-      hint.className = "visually-hidden";
-      hint.textContent = "Press Enter for details. Double-click to copy.";
-      var tick = document.createElement("span");
-      tick.className = "copied-mark";
-      tick.setAttribute("aria-hidden", "true");
-      tick.appendChild(icon("i-check"));
-
-      card.appendChild(top);
-      card.appendChild(title);
-      card.appendChild(summary);
-      card.appendChild(tags);
-      card.appendChild(hint);
-      card.appendChild(tick);
-
-      card.addEventListener("mousedown", function (event) {
-        if (event.target.closest("a")) return;
-        if (event.detail > 1) return;
-        event.preventDefault();
-      });
-      card.addEventListener("click", function (event) {
-        if (event.target.closest("a")) return;
-        if (event.detail > 1) return;
-        scheduleOpen(index);
-      });
-      card.addEventListener("dblclick", function (event) {
-        if (event.target.closest("a")) return;
-        event.preventDefault();
-        window.clearTimeout(pendingOpen);
-        copyCard(project, card);
-        openPanel(index);
+      (p.tags || []).forEach(function (t) {
+        var li = document.createElement("li");
+        li.textContent = t;
+        tags.appendChild(li);
       });
 
-      item.appendChild(card);
-      list.appendChild(item);
-      cards.push(card);
+      var actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      if (p.live) {
+        var launch = document.createElement("a");
+        launch.className = "btn-link";
+        launch.href = p.live;
+        launch.target = "_blank";
+        launch.rel = "noopener noreferrer";
+        launch.textContent = "Launch ↗";
+        actions.appendChild(launch);
+      } else if (p.repo) {
+        var repo = document.createElement("a");
+        repo.className = "btn-link";
+        repo.href = p.repo;
+        repo.target = "_blank";
+        repo.rel = "noopener noreferrer";
+        repo.textContent = "GitHub ↗";
+        actions.appendChild(repo);
+      } else {
+        var soon = document.createElement("span");
+        soon.className = "btn-muted";
+        soon.textContent = "Preview";
+        actions.appendChild(soon);
+      }
+
+      var detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "btn-muted";
+      detailsBtn.textContent = "Details";
+      detailsBtn.addEventListener("click", function () {
+        openModal(p, detailsBtn);
+      });
+      actions.appendChild(detailsBtn);
+
+      body.appendChild(titleRow);
+      body.appendChild(summary);
+      body.appendChild(tags);
+      body.appendChild(actions);
+
+      card.appendChild(thumbWrap);
+      card.appendChild(body);
+      grid.appendChild(card);
     });
   }
 
-  function typingTarget(target) {
-    if (!target || !target.tagName) return false;
-    var tag = target.tagName;
-    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
-  }
-
-  cardSlider.addEventListener("input", function () {
-    markResizing();
-    applyCardSize(cardSlider.value, true);
-  });
-  panelSlider.addEventListener("input", function () {
-    markResizing();
-    applyPanelSize(panelSlider.value, true);
-  });
-  themeButton.addEventListener("click", toggleTheme);
-  panelClose.addEventListener("click", closePanel);
-  helpOpen.addEventListener("click", function () {
-    help.showModal();
-  });
-  helpClose.addEventListener("click", function () {
-    help.close();
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    var key = event.key;
-
-    if (key === "Escape") {
-      if (help.open) return;
-      closePanel();
-      return;
-    }
-
-    if (help.open) {
-      if (key === "?") {
-        event.preventDefault();
-        help.close();
-      }
-      return;
-    }
-
-    if (typingTarget(event.target) && key !== "?") return;
-
-    if (key === "?") {
-      event.preventDefault();
-      if (help.open) help.close();
-      else help.showModal();
-      return;
-    }
-
-    if (key === "t" || key === "T") {
-      event.preventDefault();
-      toggleTheme();
-      return;
-    }
-
-    if (key === "Enter" || key === " ") {
-      if (event.target.closest && event.target.closest("a, button")) return;
-      var focusedCard = event.target.closest ? event.target.closest(".card") : null;
-      if (!focusedCard) return;
-      event.preventDefault();
-      openPanel(cards.indexOf(focusedCard));
-      return;
-    }
-
-    var next = key === "j" || key === "J" || key === "ArrowDown" || key === "ArrowRight";
-    var prev = key === "k" || key === "K" || key === "ArrowUp" || key === "ArrowLeft";
-    if (next || prev) {
-      event.preventDefault();
-      move(next ? 1 : -1);
-    }
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.dataset.filter || "all";
+      filterBtns.forEach(function (b) {
+        b.setAttribute("aria-selected", String(b === btn));
+      });
+      render();
+    });
   });
 
   render();
-  applyCardSize(readNumber("jk-card-size", 100, 80, 140), false);
-  applyPanelSize(readNumber("jk-panel-size", 50, 30, 70), false);
-  setTheme(document.documentElement.getAttribute("data-theme"));
-
-  var hashId = location.hash.replace(/^#/, "");
-  var hashIndex = projects.findIndex(function (project) {
-    return project.id === hashId;
-  });
-  if (hashIndex >= 0) openPanel(hashIndex);
 })();
