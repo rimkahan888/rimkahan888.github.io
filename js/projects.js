@@ -1,5 +1,5 @@
 /*
- * Portfolio projects catalog.
+ * Portfolio projects catalog (paginated at 6 projects per page).
  * To connect a newly deployed Cloudflare Pages or GitHub Pages app,
  * simply add or update its `live` URL below.
  */
@@ -62,6 +62,20 @@ globalThis.PORTFOLIO_PROJECTS = [
   },
   {
     num: "05",
+    id: "pokeatlas",
+    name: "PokéAtlas",
+    category: "web",
+    thumb: "assets/thumbs/10-pokemon.jpg",
+    summary:
+      "Dark editorial Pokémon spotlight, 1v1 VS Battle Arena, holographic vault, and 18-type Squad Strategy War Room.",
+    detail:
+      "Powered live by PokéAPI v2 with Mega/Regional form switching, interactive battle matchups, and smart counter recommendations.",
+    tags: ["WebGL", "PokéAPI", "HTML/JS"],
+    repo: "https://github.com/rimkahan888/pokeatlas",
+    live: "https://rimkahan888.github.io/pokeatlas/",
+  },
+  {
+    num: "06",
     id: "prompt-folio",
     name: "The Prompt Folio",
     category: "tools",
@@ -75,7 +89,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/mother-of-all-prompt/",
   },
   {
-    num: "06",
+    num: "07",
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     category: "tools",
@@ -89,7 +103,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/skills/ui-ux-pro-max/",
   },
   {
-    num: "07",
+    num: "08",
     id: "filter-lab",
     name: "Filter Lab",
     category: "web",
@@ -101,7 +115,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React", "TypeScript", "Vite"],
   },
   {
-    num: "08",
+    num: "09",
     id: "music-atlas",
     name: "Music Atlas",
     category: "web",
@@ -113,7 +127,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React Flow", "TypeScript", "Vite"],
   },
   {
-    num: "09",
+    num: "10",
     id: "tsukinos-treasures",
     name: "Tsukino's Treasures",
     category: "web",
@@ -125,7 +139,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Blender", "3D / 2.5D", "glTF"],
   },
   {
-    num: "10",
+    num: "11",
     id: "championship-manager",
     name: "Championship Manager 26/27",
     category: "tools",
@@ -135,20 +149,6 @@ globalThis.PORTFOLIO_PROJECTS = [
     detail:
       "Homage to Championship Manager 98/00 featuring 2,965 players, fog-of-war scouting, tactical run arrows, boardroom negotiations, synthesized 90s broadcast audio, and Android tablet packaging.",
     tags: ["Game / Sim", "PWA", "Web Audio"],
-  },
-  {
-    num: "11",
-    id: "pokeatlas",
-    name: "PokéAtlas",
-    category: "web",
-    thumb: "assets/thumbs/10-pokemon.jpg",
-    summary:
-      "Dark editorial Pokémon spotlight, 1v1 VS Battle Arena, holographic vault, and 18-type Squad Strategy War Room.",
-    detail:
-      "Powered live by PokéAPI v2 with Mega/Regional form switching, interactive battle matchups, and smart counter recommendations.",
-    tags: ["WebGL", "PokéAPI", "HTML/JS"],
-    repo: "https://github.com/rimkahan888/pokeatlas",
-    live: "https://rimkahan888.github.io/pokeatlas/",
   },
   {
     num: "12",

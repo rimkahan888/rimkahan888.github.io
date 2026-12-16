@@ -18,7 +18,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 ## Design & Features
 
 - **Obsidian & Amber + Gold Contours WebGL shader:** Deep charcoal canvas (`#0c0d0f`) enriched with a live 60 fps Topographic Gold Contours GLSL background (`js/bg-shader.js`) that responds to cursor illumination, page scroll, and the soundtrack pulse—paired with translucent obsidian glass cards and IGN dithering.
-- **Compact 3-column thumbnail grid:** Responsive layout (1 column on mobile, 2 on tablet, 3 on desktop) with `16:10` project previews, status badges (`Live`, `On GitHub`, `Showcase`), and 1-click launch links.
+- **Compact 3-column thumbnail grid (6 per page):** Responsive gallery layout capped at **6 projects per page** (`← Prev` · `01` `02` `03` · `Next →`) so each view stays curated and breathable while conveying a deep expandable archive.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
 - **Acoustic soundtrack & UI sounds:** Plays *"Acoustic Meditation 2"* by [Jason Shaw (Audionautix)](https://audionautix.com/) under Creative Commons CC BY 4.0 with smooth fade-in/out, tab-switch ducking, and subtle Web Audio tactile UI clicks—toggled via the top-nav **Sound** pill (or press `M`).

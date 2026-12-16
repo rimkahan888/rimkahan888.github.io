@@ -1,9 +1,13 @@
 (function () {
+  var PER_PAGE = 6;
+
   var projects = (globalThis.PORTFOLIO_PROJECTS || []).filter(function (p) {
     return p && p.id && p.name;
   });
 
   var grid = document.getElementById("project-grid");
+  var pagination = document.getElementById("pagination");
+  var projectsSection = document.getElementById("projects");
   var statTotal = document.getElementById("stat-total");
   var statLive = document.getElementById("stat-live");
   var filterCount = document.getElementById("filter-count");
@@ -21,6 +25,7 @@
   var modalActions = document.getElementById("modal-actions");
 
   var activeFilter = "all";
+  var currentPage = 1;
   var lastTrigger = null;
   var audio = globalThis.PORTFOLIO_AUDIO;
   var soundBtn = document.getElementById("sound-toggle");
@@ -164,17 +169,99 @@
     return p.category === activeFilter;
   }
 
+  function goToPage(page, shouldScroll) {
+    currentPage = page;
+    if (audio) audio.playFilter();
+    render();
+    if (shouldScroll && projectsSection) {
+      projectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+    if (!pagination) return;
+    pagination.innerHTML = "";
+
+    if (totalItems === 0) {
+      pagination.hidden = true;
+      return;
+    }
+
+    pagination.hidden = false;
+
+    var meta = document.createElement("span");
+    meta.className = "page-meta";
+    var fromStr = String(startIdx + 1).padStart(2, "0");
+    var toStr = String(endIdx).padStart(2, "0");
+    meta.textContent =
+      "Page " + currentPage + " of " + totalPages + " · Showing " + fromStr + "–" + toStr + " of " + totalItems;
+    pagination.appendChild(meta);
+
+    if (totalPages <= 1) return;
+
+    var controls = document.createElement("div");
+    controls.className = "page-controls";
+
+    var prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "page-btn";
+    prevBtn.textContent = "← Prev";
+    prevBtn.disabled = currentPage <= 1;
+    prevBtn.addEventListener("click", function () {
+      if (currentPage > 1) goToPage(currentPage - 1, true);
+    });
+    controls.appendChild(prevBtn);
+
+    for (var i = 1; i <= totalPages; i++) {
+      (function (pageNum) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-btn";
+        btn.textContent = String(pageNum).padStart(2, "0");
+        if (pageNum === currentPage) btn.setAttribute("aria-current", "page");
+        btn.addEventListener("click", function () {
+          if (pageNum !== currentPage) goToPage(pageNum, true);
+        });
+        controls.appendChild(btn);
+      })(i);
+    }
+
+    var nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "page-btn";
+    nextBtn.textContent = "Next →";
+    nextBtn.disabled = currentPage >= totalPages;
+    nextBtn.addEventListener("click", function () {
+      if (currentPage < totalPages) goToPage(currentPage + 1, true);
+    });
+    controls.appendChild(nextBtn);
+
+    pagination.appendChild(controls);
+  }
+
   function render() {
     var visible = projects.filter(matchesFilter);
+    var totalPages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    var startIdx = (currentPage - 1) * PER_PAGE;
+    var pageItems = visible.slice(startIdx, startIdx + PER_PAGE);
+    var endIdx = startIdx + pageItems.length;
+
     if (filterCount) {
-      filterCount.textContent = visible.length + " of " + projects.length;
+      filterCount.textContent =
+        totalPages > 1
+          ? "Page " + currentPage + " / " + totalPages + " (" + visible.length + " total)"
+          : visible.length + " of " + projects.length;
     }
 
     grid.innerHTML = "";
-    visible.forEach(function (p) {
+    pageItems.forEach(function (p, idx) {
       var card = document.createElement("article");
       card.className = "card";
       card.id = p.id;
+      card.style.animationDelay = idx * 35 + "ms";
 
       var thumbWrap = document.createElement("div");
       thumbWrap.className = "card-thumb";
@@ -277,11 +364,14 @@
       card.appendChild(body);
       grid.appendChild(card);
     });
+
+    renderPagination(visible.length, totalPages, startIdx, endIdx);
   }
 
   filterBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       activeFilter = btn.dataset.filter || "all";
+      currentPage = 1;
       if (audio) audio.playFilter();
       filterBtns.forEach(function (b) {
         b.setAttribute("aria-selected", String(b === btn));
