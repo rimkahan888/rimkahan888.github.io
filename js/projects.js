@@ -70,6 +70,19 @@ globalThis.PORTFOLIO_PROJECTS = [
   },
   {
     num: "06",
+    id: "music-atlas",
+    name: "Music Atlas",
+    category: "web",
+    thumb: "assets/thumbs/19-music-atlas.jpg",
+    summary: "Interactive map of 192 artists & genres.",
+    detail:
+      "Built with React Flow and TypeScript to explore musical lineages, detours, mood compass, radio, and listening passport on a pan-and-zoom canvas.",
+    tags: ["React Flow", "TypeScript", "Vite"],
+    repo: "https://github.com/rimkahan888/music-atlas",
+    live: "https://rimkahan888.github.io/music-atlas/",
+  },
+  {
+    num: "07",
     id: "prompt-folio",
     name: "The Prompt Folio",
     category: "tools",
@@ -82,7 +95,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/mother-of-all-prompt/",
   },
   {
-    num: "07",
+    num: "08",
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     category: "tools",
@@ -95,7 +108,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/skills/ui-ux-pro-max/",
   },
   {
-    num: "08",
+    num: "09",
     id: "filter-lab",
     name: "Filter Lab",
     category: "web",
@@ -104,17 +117,6 @@ globalThis.PORTFOLIO_PROJECTS = [
     detail:
       "Transforms any photo into print, geometric, or retro-digital artwork entirely client-side with React, Vite, and Canvas processing—no uploads required.",
     tags: ["React", "TypeScript", "Vite"],
-  },
-  {
-    num: "09",
-    id: "music-atlas",
-    name: "Music Atlas",
-    category: "web",
-    thumb: "assets/thumbs/19-music-atlas.jpg",
-    summary: "Interactive map of 192 artists & genres.",
-    detail:
-      "Built with React Flow and TypeScript to explore musical lineages, detours, mood compass, radio, and listening passport on a pan-and-zoom canvas.",
-    tags: ["React Flow", "TypeScript", "Vite"],
   },
   {
     num: "10",
