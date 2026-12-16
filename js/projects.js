@@ -19,6 +19,20 @@ globalThis.PORTFOLIO_PROJECTS = [
   },
   {
     num: "02",
+    id: "semesta",
+    name: "Semesta",
+    category: "web",
+    thumb: "assets/thumbs/02-semesta.jpg",
+    summary:
+      "Atmospheric luxury villa & property developer website with 301 scroll-scrubbed WebP frames, WebGL foliage/lantern shaders, and Balinese rindik audio.",
+    detail:
+      "Zero-dependency single-page experience for Semesta, a luxury villa and residential developer. Features a 300vh scroll-scrubbed cinematic hero, real-time WebGL swaying foreground foliage, layered warm lantern lighting, drifting petals, and an ambient Balinese rindik soundtrack.",
+    tags: ["WebGL", "Scroll FX", "HTML/JS"],
+    repo: "https://github.com/rimkahan888/semesta",
+    live: "https://rimkahan888.github.io/semesta/",
+  },
+  {
+    num: "03",
     id: "prompt-folio",
     name: "The Prompt Folio",
     category: "tools",
@@ -32,7 +46,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/mother-of-all-prompt/",
   },
   {
-    num: "03",
+    num: "04",
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     category: "tools",
@@ -46,7 +60,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/skills/ui-ux-pro-max/",
   },
   {
-    num: "04",
+    num: "05",
     id: "filter-lab",
     name: "Filter Lab",
     category: "web",
@@ -58,7 +72,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React", "TypeScript", "Vite"],
   },
   {
-    num: "05",
+    num: "06",
     id: "music-atlas",
     name: "Music Atlas",
     category: "web",
@@ -70,7 +84,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React Flow", "TypeScript", "Vite"],
   },
   {
-    num: "06",
+    num: "07",
     id: "tsukinos-treasures",
     name: "Tsukino's Treasures",
     category: "web",
@@ -82,7 +96,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Blender", "3D / 2.5D", "glTF"],
   },
   {
-    num: "07",
+    num: "08",
     id: "championship-manager",
     name: "Championship Manager 26/27",
     category: "tools",
@@ -94,7 +108,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game / Sim", "PWA", "Web Audio"],
   },
   {
-    num: "08",
+    num: "09",
     id: "pokeatlas",
     name: "PokéAtlas",
     category: "web",
@@ -106,7 +120,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["WebGL", "PokéAPI", "HTML/JS"],
   },
   {
-    num: "09",
+    num: "10",
     id: "painterly-fandeck",
     name: "Painterly Fandeck",
     category: "web",
@@ -118,7 +132,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Gallery", "HTML/JS", "CSS"],
   },
   {
-    num: "10",
+    num: "11",
     id: "idx-top-40",
     name: "IDX Top 40",
     category: "tools",
@@ -130,7 +144,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Dashboard", "SVG", "HTML/JS"],
   },
   {
-    num: "11",
+    num: "12",
     id: "nocturne-motion",
     name: "Nocturne Motion",
     category: "web",
@@ -142,7 +156,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Canvas", "Motion", "HTML/CSS"],
   },
   {
-    num: "12",
+    num: "13",
     id: "cozy-clay-solitaire",
     name: "Cozy Clay Solitaire",
     category: "tools",
@@ -154,7 +168,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game", "ES Modules", "Audio"],
   },
   {
-    num: "13",
+    num: "14",
     id: "sdlc",
     name: "SDLC",
     category: "tools",
@@ -167,7 +181,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     repo: "https://github.com/rimkahan888/SDLC",
   },
   {
-    num: "14",
+    num: "15",
     id: "rat-race-escape",
     name: "Rat Race Escape",
     category: "tools",
