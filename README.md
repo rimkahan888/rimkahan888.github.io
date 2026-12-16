@@ -21,7 +21,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 - **Compact 3-column thumbnail grid:** Responsive layout (1 column on mobile, 2 on tablet, 3 on desktop) with `16:10` project previews, status badges (`Live`, `On GitHub`, `Showcase`), and 1-click launch links.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
-- **Ambient Web Audio & UI sounds:** Zero-MP3 uptempo twin acoustic-guitar groove (Depapepe-inspired stereo rhythm + lead guitars with palm-muted body percussion) plus subtle tactile UI clicks—toggled quietly via the top-nav **Sound** pill (or press `M`), with automatic tab-switch ducking.
+- **Acoustic soundtrack & UI sounds:** Plays *"Acoustic Meditation 2"* by [Jason Shaw (Audionautix)](https://audionautix.com/) under Creative Commons CC BY 4.0 with smooth fade-in/out, tab-switch ducking, and subtle Web Audio tactile UI clicks—toggled via the top-nav **Sound** pill (or press `M`).
 - **Accessible & resilient:** Keyboard navigable, `prefers-reduced-motion` aware, and zero external build tooling.
 
 ---
@@ -37,7 +37,9 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 │   ├── audio.js                 # Zero-MP3 Web Audio ambient synth & UI micro-sound engine
 │   ├── bg-shader.js             # Live 60 fps Topographic Gold Contours WebGL1 shader
 │   └── main.js                  # Grid renderer, category filters, sound toggle & modal controller
-├── assets/thumbs/               # Compact 16:10 project preview thumbnails
+├── assets/
+│   ├── audio/acoustic-meditation-2.mp3  # CC BY 4.0 acoustic guitar track (Jason Shaw)
+│   └── thumbs/                          # Compact 16:10 project preview thumbnails
 ├── docs/screenshots/            # README preview screenshot
 └── .nojekyll                    # Serves static files directly on GitHub Pages
 ```
