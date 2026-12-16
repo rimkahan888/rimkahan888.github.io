@@ -1,48 +1,51 @@
 /*
- * Portfolio Audio Engine (v13)
- * Plays "Acoustic Meditation 2" by Jason Shaw (audionautix.com, CC BY 4.0).
- * Attempts immediate autoplay on load; if blocked by browser autoplay policy,
- * starts smoothly on the very first click/tap/keypress anywhere on the page.
- * Respects manual mute, fades smoothly, ducks on tab switch, and provides UI clicks.
+ * "Acoustic Meditation 2" by Jason Shaw (audionautix.com, CC BY 4.0).
+ * Start independently of page rendering. Browsers that require activation
+ * get another play request inside the first eligible gesture.
  */
 (function () {
-  var TRACK_URL = "assets/audio/acoustic-meditation-2.mp3";
   var TARGET_VOL = 0.48;
+  var track = new Audio("assets/audio/acoustic-meditation-2.mp3");
+  track.loop = true;
+  track.preload = "auto";
 
-  var track = null;
   var fadeTimer = 0;
   var fxCtx = null;
   var fxGain = null;
   var isPlaying = false;
   var userMuted = false;
-  var unlockArmed = false;
   var lastHoverAt = 0;
-  var listeners = [];
 
-  function notify() {
-    listeners.forEach(function (fn) {
-      try { fn(isPlaying); } catch (_) {}
-    });
+  function updateButton() {
+    var button = document.getElementById("sound-toggle");
+    var label = document.getElementById("sound-label");
+    if (!button || !label) return;
+    button.setAttribute("aria-pressed", String(isPlaying));
+    button.title = isPlaying ? "Mute music (M)" : "Play music (M)";
+    label.textContent = isPlaying ? "Music on" : "Play music";
   }
 
-  function ensureTrack() {
-    if (track) return track;
-    track = new Audio(TRACK_URL);
-    track.loop = true;
-    track.preload = "auto";
-    track.volume = 0;
-    return track;
+  function setPlaying(value) {
+    if (isPlaying === value) return;
+    isPlaying = value;
+    updateButton();
   }
 
-  function ensureFx() {
-    if (fxCtx) return fxCtx;
+  // UI effects are optional and must never hold up the soundtrack.
+  function unlockFx() {
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    fxCtx = new AC();
-    fxGain = fxCtx.createGain();
-    fxGain.gain.value = 0.25;
-    fxGain.connect(fxCtx.destination);
-    return fxCtx;
+    if (!AC) return;
+    try {
+      if (!fxCtx) {
+        fxCtx = new AC();
+        fxGain = fxCtx.createGain();
+        fxGain.gain.value = 0.25;
+        fxGain.connect(fxCtx.destination);
+      }
+      if (fxCtx.state === "suspended") fxCtx.resume().catch(function () {});
+    } catch (_) {
+      // The music element can still play without Web Audio.
+    }
   }
 
   function fadeVolume(el, to, ms, onDone) {
@@ -63,96 +66,64 @@
     }, 25);
   }
 
-  function disarmUnlock() {
-    if (!unlockArmed) return;
-    unlockArmed = false;
-    window.removeEventListener("pointerdown", handleFirstGesture, true);
-    window.removeEventListener("keydown", handleFirstGesture, true);
-    window.removeEventListener("touchstart", handleFirstGesture, true);
-  }
-
-  function handleFirstGesture(e) {
-    if (userMuted || isPlaying) {
-      disarmUnlock();
-      return;
-    }
-    // If user directly clicked the Sound toggle button, let its own click handler run
-    var target = e && e.target;
-    if (target && typeof target.closest === "function" && target.closest("#sound-toggle")) {
-      disarmUnlock();
-      return;
-    }
-    disarmUnlock();
-    start(false);
-  }
-
-  function armUnlock() {
-    if (unlockArmed || userMuted || isPlaying) return;
-    unlockArmed = true;
-    window.addEventListener("pointerdown", handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener("keydown", handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener("touchstart", handleFirstGesture, { capture: true, passive: true });
-  }
-
-  function start(fromUserToggle) {
-    if (fromUserToggle) userMuted = false;
-    if (isPlaying) return true;
-
-    var el = ensureTrack();
-    var c = ensureFx();
-    if (c && c.state === "suspended") c.resume().catch(function () {});
-
-    el.volume = 0;
-    var p = el.play();
-    if (p && typeof p.then === "function") {
-      p.then(function () {
-        if (userMuted) {
-          el.pause();
-          return;
-        }
-        disarmUnlock();
-        isPlaying = true;
-        notify();
-        fadeVolume(el, TARGET_VOL, 650);
+  function start() {
+    if (userMuted || document.hidden) return;
+    window.clearInterval(fadeTimer);
+    track.volume = TARGET_VOL;
+    if (track.error) track.load();
+    var request = track.play();
+    if (request) {
+      request.then(function () {
+        if (!userMuted && !document.hidden && !track.paused) setPlaying(true);
       }).catch(function () {
-        isPlaying = false;
-        notify();
-        if (!userMuted) armUnlock();
+        // Autoplay may be blocked. Leave the first-gesture fallback active.
+        if (track.paused) setPlaying(false);
       });
-    } else {
-      disarmUnlock();
-      isPlaying = true;
-      notify();
-      fadeVolume(el, TARGET_VOL, 650);
     }
-    return true;
   }
 
-  function stop(fromUserToggle) {
-    if (fromUserToggle) {
-      userMuted = true;
-      disarmUnlock();
-    }
-    if (!isPlaying) return;
-    isPlaying = false;
-    notify();
-
-    if (track) {
-      fadeVolume(track, 0, 360, function () {
-        if (!isPlaying && track) track.pause();
-      });
-    }
+  function fadeOut() {
+    fadeVolume(track, 0, 300, function () {
+      if (userMuted || document.hidden) track.pause();
+    });
   }
 
   function toggle() {
     if (isPlaying) {
       playFx(392.0, 0.055, 0.14);
-      stop(true);
+      userMuted = true;
+      setPlaying(false);
+      fadeOut();
     } else {
-      start(true);
+      userMuted = false;
+      start();
+      unlockFx();
       playFx(523.25, 0.06, 0.15);
     }
     return isPlaying;
+  }
+
+  function handleGesture(e) {
+    if (e.type === "pointerdown" && e.pointerType !== "mouse") return;
+    if (e.type === "pointerup" && e.pointerType === "mouse") return;
+    if (e.type === "keydown") {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key === "Escape") return;
+      if ((e.key === "m" || e.key === "M") &&
+          !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable) {
+        toggle();
+        return;
+      }
+    }
+
+    // Let the button's native click cover a tap, mouse, Enter or Space exactly once.
+    if (e.target.closest && e.target.closest("#sound-toggle") &&
+        (e.type !== "keydown" || e.key === "Enter" || e.key === " ")) {
+      if (e.type === "click") toggle();
+      return;
+    }
+    if (userMuted) return;
+    if (track.paused) start();
+    if (!fxCtx || fxCtx.state === "suspended") unlockFx();
   }
 
   // Subtle acoustic-style tactile UI clicks (only while sound is active)
@@ -212,40 +183,35 @@
     playFx(740.0, 0.02, 0.045);
   }
 
-  // Gently fade down when switching tabs and fade back in on return
-  document.addEventListener("visibilitychange", function () {
-    if (!isPlaying || !track) return;
-    if (document.hidden) {
-      fadeVolume(track, 0, 300, function () {
-        if (document.hidden && track) track.pause();
-      });
-    } else {
-      var p = track.play();
-      if (p && typeof p.then === "function") {
-        p.then(function () {
-          if (isPlaying && !document.hidden) fadeVolume(track, TARGET_VOL, 500);
-        }).catch(function () {});
-      }
-    }
+  track.addEventListener("playing", function () {
+    if (!userMuted && !document.hidden) setPlaying(true);
   });
+  track.addEventListener("pause", function () { setPlaying(false); });
+  track.addEventListener("error", function () { setPlaying(false); });
+
+  // Touch activation is granted at release, whereas a mouse can start on press.
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (type) {
+    window.addEventListener(type, handleGesture, { capture: true, passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (userMuted) return;
+    if (!document.hidden) start();
+    else if (!track.paused) fadeOut();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("readystatechange", updateButton, { once: true });
+  } else {
+    updateButton();
+  }
 
   globalThis.PORTFOLIO_AUDIO = {
     toggle: toggle,
     isPlaying: function () { return isPlaying; },
-    onChange: function (fn) {
-      listeners.push(fn);
-      try { fn(isPlaying); } catch (_) {}
-    },
     playFilter: playFilter,
     playOpen: playOpen,
     playClose: playClose,
     playHover: playHover
   };
 
-  // Attempt immediate autoplay as soon as scripts initialize; falls back to first gesture if browser blocks it
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { start(false); });
-  } else {
-    start(false);
-  }
+  start();
 })();

@@ -24,19 +24,6 @@
 
   var currentPage = 1;
   var lastTrigger = null;
-  var audio = globalThis.PORTFOLIO_AUDIO;
-  var soundBtn = document.getElementById("sound-toggle");
-  var soundLabel = document.getElementById("sound-label");
-
-  if (soundBtn && audio) {
-    soundBtn.addEventListener("click", function () {
-      audio.toggle();
-    });
-    audio.onChange(function (playing) {
-      soundBtn.setAttribute("aria-pressed", String(playing));
-      if (soundLabel) soundLabel.textContent = playing ? "Sound On" : "Sound";
-    });
-  }
 
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   if (statTotal) statTotal.textContent = String(projects.length);
@@ -128,7 +115,7 @@
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    if (audio) audio.playOpen();
+    globalThis.PORTFOLIO_AUDIO?.playOpen();
     modalDialog.focus();
   }
 
@@ -136,7 +123,7 @@
     if (modal.hidden) return;
     modal.hidden = true;
     document.body.style.overflow = "";
-    if (audio) audio.playClose();
+    globalThis.PORTFOLIO_AUDIO?.playClose();
     if (lastTrigger && typeof lastTrigger.focus === "function") {
       lastTrigger.focus();
     }
@@ -148,21 +135,11 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeModal();
-    if (
-      (e.key === "m" || e.key === "M") &&
-      !e.metaKey &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      audio &&
-      !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")
-    ) {
-      audio.toggle();
-    }
   });
 
   function goToPage(page, shouldScroll) {
     currentPage = page;
-    if (audio) audio.playFilter();
+    globalThis.PORTFOLIO_AUDIO?.playFilter();
     render();
     if (shouldScroll && projectsSection) {
       projectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -253,7 +230,7 @@
       badge.textContent = st.label;
 
       thumbWrap.addEventListener("mouseenter", function () {
-        if (audio) audio.playHover();
+        globalThis.PORTFOLIO_AUDIO?.playHover();
       });
       thumbWrap.addEventListener("click", function () {
         openModal(p, thumbWrap);

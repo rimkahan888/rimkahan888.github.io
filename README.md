@@ -21,7 +21,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 - **Compact 3-column thumbnail grid (6 per page):** Responsive gallery layout capped at **6 projects per page** (`← Prev` · `01` `02` `03` · `Next →`) so each view stays curated and breathable while conveying a deep expandable archive.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
-- **Acoustic soundtrack & UI sounds:** Plays *"Acoustic Meditation 2"* by [Jason Shaw (Audionautix)](https://audionautix.com/) under Creative Commons CC BY 4.0 with smooth fade-in/out, tab-switch ducking, and subtle Web Audio tactile UI clicks—toggled via the top-nav **Sound** pill (or press `M`).
+- **Acoustic soundtrack & UI sounds:** Plays *"Acoustic Meditation 2"* by [Jason Shaw (Audionautix)](https://audionautix.com/) under Creative Commons CC BY 4.0 as soon as the browser allows. If audible autoplay is blocked, a tap, click or keypress starts the track. Use the header music button or `M` to mute or resume. The track loops, fades out in hidden tabs and respects manual mute when you return.
 - **Accessible & resilient:** Keyboard navigable, `prefers-reduced-motion` aware, and zero external build tooling.
 
 ---
@@ -34,9 +34,9 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 ├── css/styles.css               # Misty Celadon theme & responsive grid
 ├── js/
 │   ├── projects.js              # Single-file project catalog (edit here to add/link apps)
-│   ├── audio.js                 # Zero-MP3 Web Audio ambient synth & UI micro-sound engine
+│   ├── audio.js                 # Looping guitar player and Web Audio UI effects
 │   ├── bg-shader.js             # Chinese watercolor Koi & falling water-drop pond canvas
-│   └── main.js                  # Grid renderer, category filters, sound toggle & modal controller
+│   └── main.js                  # Grid renderer, pagination & modal controller
 ├── assets/
 │   ├── celadon.svg                      # Static watercolor wash
 │   ├── audio/acoustic-meditation-2.mp3  # CC BY 4.0 acoustic guitar track (Jason Shaw)

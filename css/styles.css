@@ -203,6 +203,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -231,6 +232,14 @@ button {
   gap: 2px;
   height: 10px;
 }
+
+.sound-btn[aria-pressed="false"] .eq {
+  width: 10px;
+  background: currentColor;
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+}
+
+.sound-btn[aria-pressed="false"] .eq i { display: none; }
 
 .sound-btn .eq i {
   display: block;
