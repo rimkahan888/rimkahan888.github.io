@@ -34,6 +34,20 @@ globalThis.PORTFOLIO_PROJECTS = [
   },
   {
     num: "03",
+    id: "saltwind-dune-skiff",
+    name: "Saltwind Dune Skiff",
+    category: "web",
+    thumb: "assets/thumbs/24-saltwind.jpg",
+    summary:
+      "Interactive, 100% procedural 3D desert skiff built in pure JS & WebGL (1,127 parts, 114k triangles, 0 image files) with paint shop, flyby & hangar.",
+    detail:
+      "Fly, repaint, and peel back the armor of a procedural desert skiff at Saltwind Hangar 07. Features six times of day, live flight telemetry, armor & weathering sliders, cinematic flyby, wingman, weapons challenge, and photo mode—all under 1 MB with zero external textures.",
+    tags: ["WebGL", "Procedural 3D", "HTML/JS"],
+    repo: "https://github.com/rimkahan888/saltwind-dune-skiff",
+    live: "https://rimkahan888.github.io/saltwind-dune-skiff/",
+  },
+  {
+    num: "04",
     id: "prompt-folio",
     name: "The Prompt Folio",
     category: "tools",
@@ -47,7 +61,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/mother-of-all-prompt/",
   },
   {
-    num: "04",
+    num: "05",
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     category: "tools",
@@ -61,7 +75,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/skills/ui-ux-pro-max/",
   },
   {
-    num: "05",
+    num: "06",
     id: "filter-lab",
     name: "Filter Lab",
     category: "web",
@@ -73,7 +87,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React", "TypeScript", "Vite"],
   },
   {
-    num: "06",
+    num: "07",
     id: "music-atlas",
     name: "Music Atlas",
     category: "web",
@@ -85,7 +99,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React Flow", "TypeScript", "Vite"],
   },
   {
-    num: "07",
+    num: "08",
     id: "tsukinos-treasures",
     name: "Tsukino's Treasures",
     category: "web",
@@ -97,7 +111,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Blender", "3D / 2.5D", "glTF"],
   },
   {
-    num: "08",
+    num: "09",
     id: "championship-manager",
     name: "Championship Manager 26/27",
     category: "tools",
@@ -109,7 +123,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game / Sim", "PWA", "Web Audio"],
   },
   {
-    num: "09",
+    num: "10",
     id: "pokeatlas",
     name: "PokéAtlas",
     category: "web",
@@ -121,7 +135,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["WebGL", "PokéAPI", "HTML/JS"],
   },
   {
-    num: "10",
+    num: "11",
     id: "painterly-fandeck",
     name: "Painterly Fandeck",
     category: "web",
@@ -133,7 +147,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Gallery", "HTML/JS", "CSS"],
   },
   {
-    num: "11",
+    num: "12",
     id: "idx-top-40",
     name: "IDX Top 40",
     category: "tools",
@@ -145,7 +159,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Dashboard", "SVG", "HTML/JS"],
   },
   {
-    num: "12",
+    num: "13",
     id: "nocturne-motion",
     name: "Nocturne Motion",
     category: "web",
@@ -157,7 +171,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Canvas", "Motion", "HTML/CSS"],
   },
   {
-    num: "13",
+    num: "14",
     id: "cozy-clay-solitaire",
     name: "Cozy Clay Solitaire",
     category: "tools",
@@ -169,7 +183,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game", "ES Modules", "Audio"],
   },
   {
-    num: "14",
+    num: "15",
     id: "sdlc",
     name: "SDLC",
     category: "tools",
@@ -182,7 +196,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     repo: "https://github.com/rimkahan888/SDLC",
   },
   {
-    num: "15",
+    num: "16",
     id: "rat-race-escape",
     name: "Rat Race Escape",
     category: "tools",
