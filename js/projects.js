@@ -48,6 +48,20 @@ globalThis.PORTFOLIO_PROJECTS = [
   },
   {
     num: "04",
+    id: "terraform-004",
+    name: "Terraform 004 Practice Lab",
+    category: "tools",
+    thumb: "assets/thumbs/terraform004.jpg",
+    summary:
+      "Interactive HashiCorp Terraform Associate (004) study dashboard with 54 scenario cards, split explanation drawer, and step-by-step terminal simulator.",
+    detail:
+      "Zero-dependency Terraform Associate (004) exam prep app featuring 54 challenging IaC questions, Explain & Simulate tabs with interactive CLI walk-throughs, localStorage mastery tracking, resizable card/panel sliders, and distraction-free Simple Mode.",
+    tags: ["Terraform", "IaC", "HTML/JS"],
+    repo: "https://github.com/rimkahan888/terraform004",
+    live: "https://rimkahan888.github.io/terraform004/weak-questions/",
+  },
+  {
+    num: "05",
     id: "prompt-folio",
     name: "The Prompt Folio",
     category: "tools",
@@ -61,7 +75,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/mother-of-all-prompt/",
   },
   {
-    num: "05",
+    num: "06",
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     category: "tools",
@@ -75,7 +89,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     live: "https://rimkahan888.github.io/skills/ui-ux-pro-max/",
   },
   {
-    num: "06",
+    num: "07",
     id: "filter-lab",
     name: "Filter Lab",
     category: "web",
@@ -87,7 +101,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React", "TypeScript", "Vite"],
   },
   {
-    num: "07",
+    num: "08",
     id: "music-atlas",
     name: "Music Atlas",
     category: "web",
@@ -99,7 +113,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["React Flow", "TypeScript", "Vite"],
   },
   {
-    num: "08",
+    num: "09",
     id: "tsukinos-treasures",
     name: "Tsukino's Treasures",
     category: "web",
@@ -111,7 +125,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Blender", "3D / 2.5D", "glTF"],
   },
   {
-    num: "09",
+    num: "10",
     id: "championship-manager",
     name: "Championship Manager 26/27",
     category: "tools",
@@ -123,7 +137,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game / Sim", "PWA", "Web Audio"],
   },
   {
-    num: "10",
+    num: "11",
     id: "pokeatlas",
     name: "PokéAtlas",
     category: "web",
@@ -135,7 +149,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["WebGL", "PokéAPI", "HTML/JS"],
   },
   {
-    num: "11",
+    num: "12",
     id: "painterly-fandeck",
     name: "Painterly Fandeck",
     category: "web",
@@ -147,7 +161,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Gallery", "HTML/JS", "CSS"],
   },
   {
-    num: "12",
+    num: "13",
     id: "idx-top-40",
     name: "IDX Top 40",
     category: "tools",
@@ -159,7 +173,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Dashboard", "SVG", "HTML/JS"],
   },
   {
-    num: "13",
+    num: "14",
     id: "nocturne-motion",
     name: "Nocturne Motion",
     category: "web",
@@ -171,7 +185,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Canvas", "Motion", "HTML/CSS"],
   },
   {
-    num: "14",
+    num: "15",
     id: "cozy-clay-solitaire",
     name: "Cozy Clay Solitaire",
     category: "tools",
@@ -183,7 +197,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     tags: ["Game", "ES Modules", "Audio"],
   },
   {
-    num: "15",
+    num: "16",
     id: "sdlc",
     name: "SDLC",
     category: "tools",
@@ -196,7 +210,7 @@ globalThis.PORTFOLIO_PROJECTS = [
     repo: "https://github.com/rimkahan888/SDLC",
   },
   {
-    num: "16",
+    num: "17",
     id: "rat-race-escape",
     name: "Rat Race Escape",
     category: "tools",
