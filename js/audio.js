@@ -1,8 +1,9 @@
 /*
- * Portfolio Audio Engine (v6)
- * Plays "Acoustic Meditation 2" by Jason Shaw (audionautix.com, CC BY 4.0)
- * with smooth fade-in/fade-out, seamless loop, polite tab-switch ducking,
- * plus crisp Web Audio tactile UI micro-sounds.
+ * Portfolio Audio Engine (v13)
+ * Plays "Acoustic Meditation 2" by Jason Shaw (audionautix.com, CC BY 4.0).
+ * Attempts immediate autoplay on load; if blocked by browser autoplay policy,
+ * starts smoothly on the very first click/tap/keypress anywhere on the page.
+ * Respects manual mute, fades smoothly, ducks on tab switch, and provides UI clicks.
  */
 (function () {
   var TRACK_URL = "assets/audio/acoustic-meditation-2.mp3";
@@ -13,6 +14,8 @@
   var fxCtx = null;
   var fxGain = null;
   var isPlaying = false;
+  var userMuted = false;
+  var unlockArmed = false;
   var lastHoverAt = 0;
   var listeners = [];
 
@@ -26,7 +29,7 @@
     if (track) return track;
     track = new Audio(TRACK_URL);
     track.loop = true;
-    track.preload = "none";
+    track.preload = "auto";
     track.volume = 0;
     return track;
   }
@@ -50,7 +53,7 @@
     fadeTimer = window.setInterval(function () {
       step += 1;
       var t = Math.min(1, step / steps);
-      var eased = t * (2 - t); // ease-out
+      var eased = t * (2 - t);
       el.volume = Math.max(0, Math.min(1, from + (to - from) * eased));
       if (t >= 1) {
         window.clearInterval(fadeTimer);
@@ -60,31 +63,76 @@
     }, 25);
   }
 
-  function start() {
+  function disarmUnlock() {
+    if (!unlockArmed) return;
+    unlockArmed = false;
+    window.removeEventListener("pointerdown", handleFirstGesture, true);
+    window.removeEventListener("keydown", handleFirstGesture, true);
+    window.removeEventListener("touchstart", handleFirstGesture, true);
+  }
+
+  function handleFirstGesture(e) {
+    if (userMuted || isPlaying) {
+      disarmUnlock();
+      return;
+    }
+    // If user directly clicked the Sound toggle button, let its own click handler run
+    var target = e && e.target;
+    if (target && typeof target.closest === "function" && target.closest("#sound-toggle")) {
+      disarmUnlock();
+      return;
+    }
+    disarmUnlock();
+    start(false);
+  }
+
+  function armUnlock() {
+    if (unlockArmed || userMuted || isPlaying) return;
+    unlockArmed = true;
+    window.addEventListener("pointerdown", handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener("touchstart", handleFirstGesture, { capture: true, passive: true });
+  }
+
+  function start(fromUserToggle) {
+    if (fromUserToggle) userMuted = false;
     if (isPlaying) return true;
+
     var el = ensureTrack();
     var c = ensureFx();
     if (c && c.state === "suspended") c.resume().catch(function () {});
-
-    isPlaying = true;
-    notify();
 
     el.volume = 0;
     var p = el.play();
     if (p && typeof p.then === "function") {
       p.then(function () {
-        if (isPlaying) fadeVolume(el, TARGET_VOL, 650);
+        if (userMuted) {
+          el.pause();
+          return;
+        }
+        disarmUnlock();
+        isPlaying = true;
+        notify();
+        fadeVolume(el, TARGET_VOL, 650);
       }).catch(function () {
         isPlaying = false;
         notify();
+        if (!userMuted) armUnlock();
       });
     } else {
+      disarmUnlock();
+      isPlaying = true;
+      notify();
       fadeVolume(el, TARGET_VOL, 650);
     }
     return true;
   }
 
-  function stop() {
+  function stop(fromUserToggle) {
+    if (fromUserToggle) {
+      userMuted = true;
+      disarmUnlock();
+    }
     if (!isPlaying) return;
     isPlaying = false;
     notify();
@@ -99,9 +147,9 @@
   function toggle() {
     if (isPlaying) {
       playFx(392.0, 0.055, 0.14);
-      stop();
+      stop(true);
     } else {
-      start();
+      start(true);
       playFx(523.25, 0.06, 0.15);
     }
     return isPlaying;
@@ -184,10 +232,20 @@
   globalThis.PORTFOLIO_AUDIO = {
     toggle: toggle,
     isPlaying: function () { return isPlaying; },
-    onChange: function (fn) { listeners.push(fn); },
+    onChange: function (fn) {
+      listeners.push(fn);
+      try { fn(isPlaying); } catch (_) {}
+    },
     playFilter: playFilter,
     playOpen: playOpen,
     playClose: playClose,
     playHover: playHover
   };
+
+  // Attempt immediate autoplay as soon as scripts initialize; falls back to first gesture if browser blocks it
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { start(false); });
+  } else {
+    start(false);
+  }
 })();
