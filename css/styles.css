@@ -171,6 +171,77 @@ button {
   color: var(--accent);
 }
 
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(20, 21, 25, 0.85);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sound-btn:hover {
+  color: var(--ink);
+  border-color: #3a3d47;
+}
+
+.sound-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(232, 180, 108, 0.5);
+  background: rgba(232, 180, 108, 0.1);
+}
+
+.sound-btn .eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.sound-btn .eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.55;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.sound-btn .eq i:nth-child(2) {
+  height: 7px;
+}
+
+.sound-btn .eq i:nth-child(3) {
+  height: 5px;
+}
+
+.sound-btn[aria-pressed="true"] .eq i {
+  opacity: 1;
+  animation: eq-bounce 1.05s ease-in-out infinite alternate;
+}
+
+.sound-btn[aria-pressed="true"] .eq i:nth-child(2) {
+  animation-delay: 0.22s;
+  animation-duration: 0.85s;
+}
+
+.sound-btn[aria-pressed="true"] .eq i:nth-child(3) {
+  animation-delay: 0.44s;
+  animation-duration: 1.15s;
+}
+
+@keyframes eq-bounce {
+  from { height: 3px; }
+  to { height: 10px; }
+}
+
 /* Short Intro Hero */
 .hero {
   display: flex;

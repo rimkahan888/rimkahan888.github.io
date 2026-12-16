@@ -21,6 +21,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 - **Compact 3-column thumbnail grid:** Responsive layout (1 column on mobile, 2 on tablet, 3 on desktop) with `16:10` project previews, status badges (`Live`, `On GitHub`, `Showcase`), and 1-click launch links.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
+- **Ambient Web Audio & UI sounds:** Zero-MP3 synthesized late-night electric-piano pad plus subtle tactile UI clicks on filters, hovers, and modals—toggled quietly via the top-nav **Sound** pill (or press `M`), with automatic tab-switch ducking.
 - **Accessible & resilient:** Keyboard navigable, `prefers-reduced-motion` aware, and zero external build tooling.
 
 ---
@@ -33,7 +34,8 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 ├── css/styles.css               # Obsidian & Amber dark theme & responsive grid
 ├── js/
 │   ├── projects.js              # Single-file project catalog (edit here to add/link apps)
-│   └── main.js                  # Grid renderer, category filters, and modal controller
+│   ├── audio.js                 # Zero-MP3 Web Audio ambient synth & UI micro-sound engine
+│   └── main.js                  # Grid renderer, category filters, sound toggle & modal controller
 ├── assets/thumbs/               # Compact 16:10 project preview thumbnails
 ├── docs/screenshots/            # README preview screenshot
 └── .nojekyll                    # Serves static files directly on GitHub Pages
