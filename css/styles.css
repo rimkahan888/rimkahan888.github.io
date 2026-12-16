@@ -85,7 +85,17 @@ button {
   top: 12px;
 }
 
-/* Ambient Obsidian & Amber background */
+/* Layer 0: Topographic Gold Contours WebGL canvas + CSS fallback */
+.bg-shader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
 .ambient {
   position: fixed;
   inset: 0;
@@ -401,15 +411,18 @@ h2 {
   display: flex;
   flex-direction: column;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 20, 25, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   overflow: hidden;
-  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
 }
 
 .card:hover {
   transform: translateY(-2px);
   border-color: var(--border-hover);
+  background: rgba(22, 24, 30, 0.84);
   box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
 }
 

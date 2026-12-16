@@ -17,7 +17,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 
 ## Design & Features
 
-- **Obsidian & Amber aesthetic:** Deep charcoal canvas (`#0c0d0f`) with a subtle warm amber radial glow (`#e8b46c`), hairline borders, and crisp Space Grotesk / Inter / JetBrains Mono typography.
+- **Obsidian & Amber + Gold Contours WebGL shader:** Deep charcoal canvas (`#0c0d0f`) enriched with a live 60 fps Topographic Gold Contours GLSL background (`js/bg-shader.js`) that responds to cursor illumination, page scroll, and the soundtrack pulse—paired with translucent obsidian glass cards and IGN dithering.
 - **Compact 3-column thumbnail grid:** Responsive layout (1 column on mobile, 2 on tablet, 3 on desktop) with `16:10` project previews, status badges (`Live`, `On GitHub`, `Showcase`), and 1-click launch links.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
@@ -35,6 +35,7 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 ├── js/
 │   ├── projects.js              # Single-file project catalog (edit here to add/link apps)
 │   ├── audio.js                 # Zero-MP3 Web Audio ambient synth & UI micro-sound engine
+│   ├── bg-shader.js             # Live 60 fps Topographic Gold Contours WebGL1 shader
 │   └── main.js                  # Grid renderer, category filters, sound toggle & modal controller
 ├── assets/thumbs/               # Compact 16:10 project preview thumbnails
 ├── docs/screenshots/            # README preview screenshot
