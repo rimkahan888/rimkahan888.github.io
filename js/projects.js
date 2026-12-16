@@ -147,6 +147,8 @@ globalThis.PORTFOLIO_PROJECTS = [
     detail:
       "Powered live by PokéAPI v2 with Mega/Regional form switching, interactive battle matchups, and smart counter recommendations.",
     tags: ["WebGL", "PokéAPI", "HTML/JS"],
+    repo: "https://github.com/rimkahan888/pokeatlas",
+    live: "https://rimkahan888.github.io/pokeatlas/",
   },
   {
     num: "12",
