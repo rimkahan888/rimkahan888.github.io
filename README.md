@@ -1,67 +1,79 @@
-# Johan Karjadi
+# Johan Karjadi · Portfolio
 
-Personal portfolio, published with GitHub Pages from the root of `main`.
+Personal portfolio landing page, published with **GitHub Pages** from the root of `main`.
 
-Live site: https://rimkahan888.github.io/
+**Live site:** https://rimkahan888.github.io/
 
-Plain HTML, CSS, and JavaScript. There is no build step.
+Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero dependencies, and no build step.
 
-## Edit the bio
+---
 
-In `index.html`, find the comment `EDIT BIO` and replace the paragraph under it. Keep it to one or two short sentences.
+## Preview
 
-Leave out email, phone, a street address, LinkedIn, and any other contact. The only profile link on the page is GitHub: https://github.com/rimkahan888
+![Johan Karjadi Portfolio — Obsidian & Amber Dark Theme](docs/screenshots/portfolio-home.png)
+*Obsidian & Amber dark-theme landing page featuring a compact intro header, live project counters, category filter tabs (`All`, `Live`, `Web & 3D`, `Games & Tools`), a 3-column thumbnail grid, and an accessible detail modal.*
 
-## Add a project
+---
 
-Projects live in one array, `PORTFOLIO_PROJECTS`, in `js/projects.js`. Append an object:
+## Design & Features
+
+- **Obsidian & Amber aesthetic:** Deep charcoal canvas (`#0c0d0f`) with a subtle warm amber radial glow (`#e8b46c`), hairline borders, and crisp Space Grotesk / Inter / JetBrains Mono typography.
+- **Compact 3-column thumbnail grid:** Responsive layout (1 column on mobile, 2 on tablet, 3 on desktop) with `16:10` project previews, status badges (`Live`, `On GitHub`, `Showcase`), and 1-click launch links.
+- **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
+- **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
+- **Accessible & resilient:** Keyboard navigable, `prefers-reduced-motion` aware, and zero external build tooling.
+
+---
+
+## Project Structure
+
+```text
+.
+├── index.html                   # Portfolio landing page + detail modal
+├── css/styles.css               # Obsidian & Amber dark theme & responsive grid
+├── js/
+│   ├── projects.js              # Single-file project catalog (edit here to add/link apps)
+│   └── main.js                  # Grid renderer, category filters, and modal controller
+├── assets/thumbs/               # Compact 16:10 project preview thumbnails
+├── docs/screenshots/            # README preview screenshot
+└── .nojekyll                    # Serves static files directly on GitHub Pages
+```
+
+---
+
+## How to Update
+
+### Edit the intro
+In `index.html`, update the `.hero-copy` headline and `.intro` paragraph to personalize your short bio. (By default, only your GitHub profile `https://github.com/rimkahan888` is linked—no personal email, phone, or address.)
+
+### Add or link a live project
+All projects live in `PORTFOLIO_PROJECTS` inside `js/projects.js`. Add a new entry—or simply add a `live` URL to an existing card once deployed on **Cloudflare Pages** or **GitHub Pages**:
 
 ```js
 {
-  id: "short-slug",
-  name: "Project name",
-  summary: "One factual line for the card.",
-  detail: "A short paragraph for the detail panel. Only what the project actually does.",
-  tags: ["Vue", "C#"],
-  repo: "https://github.com/rimkahan888/example",
-  live: "https://example.com/"
+  num: "01",
+  id: "ashburton-field-notes",
+  name: "Ashburton Field Notes",
+  category: "web", // "web" or "tools"
+  thumb: "assets/thumbs/01-ashburton.jpg",
+  summary: "One concise line shown on the card.",
+  detail: "Full description shown in the detail modal.",
+  tags: ["HTML/JS", "WebGL", "Web Audio"],
+  repo: "https://github.com/rimkahan888/ashburton-field-notes",
+  live: "https://ashburton-field-notes.pages.dev/" // adds green Live badge + Launch button
 }
 ```
 
-- `id` becomes the hash (`/#short-slug`) and must be unique.
-- Omit `live` when there is no public site. Omit `repo` only if there is no repository.
-- Tags should be technologies the repository actually uses.
-- The card icon is chosen from `id` in `js/main.js` (`ICONS`). An unknown id gets a generic mark.
+---
 
-Reload the page. No build.
-
-## What the page does
-
-- Dark theme by default. The sun/moon control, or `T`, switches to light. The choice is stored in this browser.
-- Cards sit in a bento grid: two columns from about 600px of content width, one column below that (including a narrow side panel around 540px).
-- Click a card, or press Enter on it, to open the detail panel. On a wide window the panel is the right half. Under 600px it is a bottom sheet at half the height. `Esc` closes it.
-- The Cards and Panel sliders change card scale and panel size. Both are remembered in `localStorage`.
-- Double-click a card to copy its text. A tick flashes on the card and a small “Copied” toast appears. If the copy fails, a red toast says “Could not copy”.
-- `J` / `K` or the arrow keys move between cards. `?` opens the shortcut list.
-
-`localStorage` keys:
-
-| Key | Values |
-| --- | --- |
-| `jk-theme` | `dark` or `light` |
-| `jk-card-size` | `80`–`140` (percent) |
-| `jk-panel-size` | `30`–`70` (percent of the page) |
-
-## Preview locally
-
-From this folder:
+## Preview Locally
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080/
+Open `http://localhost:8080/`.
 
 ## Publish
 
-Push to `main`. GitHub Pages serves this repository from the root of `main` at https://rimkahan888.github.io/
+Commit and push to `main`—GitHub Pages automatically publishes the root of `main` to **https://rimkahan888.github.io/**.
