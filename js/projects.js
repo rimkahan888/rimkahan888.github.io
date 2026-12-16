@@ -16,6 +16,7 @@ globalThis.PORTFOLIO_PROJECTS = [
       "Zero-dependency static site celebrating Ashburton & Mid Canterbury, New Zealand. Features animated fauna anchored to painted artwork, watercolour ink-bloom transitions, an interactive 15-place isometric map with visited tracking, a 10-era history timeline, and a 60 fps WebGL shader workbench.",
     tags: ["HTML/JS", "WebGL", "Web Audio"],
     repo: "https://github.com/rimkahan888/ashburton-field-notes",
+    live: "https://rimkahan888.github.io/ashburton-field-notes/",
   },
   {
     num: "02",
