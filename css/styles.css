@@ -616,10 +616,8 @@ h2 {
   padding-top: 20px;
   border-top: 1px solid rgba(37, 39, 46, 0.75);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: center;
 }
 
 .page-meta {

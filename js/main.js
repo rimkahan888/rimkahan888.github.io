@@ -178,26 +178,16 @@
     }
   }
 
-  function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+  function renderPagination(totalPages) {
     if (!pagination) return;
     pagination.innerHTML = "";
 
-    if (totalItems === 0) {
+    if (totalPages <= 1) {
       pagination.hidden = true;
       return;
     }
 
     pagination.hidden = false;
-
-    var meta = document.createElement("span");
-    meta.className = "page-meta";
-    var fromStr = String(startIdx + 1).padStart(2, "0");
-    var toStr = String(endIdx).padStart(2, "0");
-    meta.textContent =
-      "Page " + currentPage + " of " + totalPages + " · Showing " + fromStr + "–" + toStr + " of " + totalItems;
-    pagination.appendChild(meta);
-
-    if (totalPages <= 1) return;
 
     var controls = document.createElement("div");
     controls.className = "page-controls";
@@ -247,13 +237,9 @@
 
     var startIdx = (currentPage - 1) * PER_PAGE;
     var pageItems = visible.slice(startIdx, startIdx + PER_PAGE);
-    var endIdx = startIdx + pageItems.length;
 
     if (filterCount) {
-      filterCount.textContent =
-        totalPages > 1
-          ? "Page " + currentPage + " / " + totalPages + " (" + visible.length + " total)"
-          : visible.length + " of " + projects.length;
+      filterCount.textContent = "";
     }
 
     grid.innerHTML = "";
@@ -308,10 +294,6 @@
       h3.textContent = p.name;
       titleRow.appendChild(h3);
 
-      var summary = document.createElement("p");
-      summary.className = "card-summary";
-      summary.textContent = p.summary || "";
-
       var tags = document.createElement("ul");
       tags.className = "tags";
       (p.tags || []).forEach(function (t) {
@@ -356,7 +338,6 @@
       actions.appendChild(detailsBtn);
 
       body.appendChild(titleRow);
-      body.appendChild(summary);
       body.appendChild(tags);
       body.appendChild(actions);
 
@@ -365,7 +346,7 @@
       grid.appendChild(card);
     });
 
-    renderPagination(visible.length, totalPages, startIdx, endIdx);
+    renderPagination(totalPages);
   }
 
   filterBtns.forEach(function (btn) {
