@@ -10,14 +10,14 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 
 ## Preview
 
-![Johan Karjadi Portfolio — Chinese Watercolor Koi & Water-Drop Pond](docs/screenshots/portfolio-home.png)
-*Chinese ink & watercolor (*Shuimo*) rice-paper portfolio featuring swimming koi fish, falling water droplets with concentric ripples, corner lotus leaves, peaceful acoustic guitar audio, and a minimal 6-per-page project grid.*
+![Johan Karjadi Portfolio — Misty Celadon](docs/screenshots/portfolio-home.png)
+*Misty Celadon ink and watercolor portfolio featuring swimming koi fish, falling water droplets with concentric ripples, corner lotus leaves, peaceful acoustic guitar audio, and a minimal 6-per-page project grid.*
 
 ---
 
 ## Design & Features
 
-- **Chinese Watercolor (*Shuimo*) Koi & Water-Drop Pond:** Warm *xuan* rice paper with celadon and tea watercolor washes, articulated multi-segment koi fish swimming gently with depth shadows, falling water droplets spawning concentric surface ripples, and click-to-ripple interactivity (`js/bg-shader.js`).
+- **Chinese Watercolor (*Shuimo*) Koi & Water-Drop Pond:** A textured celadon wash on *xuan* rice paper, articulated multi-segment koi fish swimming gently with depth shadows, falling water droplets spawning concentric surface ripples, and click-to-ripple interactivity (`js/bg-shader.js`).
 - **Compact 3-column thumbnail grid (6 per page):** Responsive gallery layout capped at **6 projects per page** (`← Prev` · `01` `02` `03` · `Next →`) so each view stays curated and breathable while conveying a deep expandable archive.
 - **Category filtering:** Instant client-side filtering across `All`, `Live`, `Web & 3D`, and `Games & Tools`.
 - **Interactive detail modal:** Click any card (or press `Enter` / `Space`) to inspect the full description, tech stack, and links (`Launch Live App ↗` / `View on GitHub ↗`); press `Esc` or click outside to close.
@@ -31,13 +31,14 @@ Built with plain HTML, CSS, and vanilla JavaScript—zero frameworks, zero depen
 ```text
 .
 ├── index.html                   # Portfolio landing page + detail modal
-├── css/styles.css               # Obsidian & Amber dark theme & responsive grid
+├── css/styles.css               # Misty Celadon theme & responsive grid
 ├── js/
 │   ├── projects.js              # Single-file project catalog (edit here to add/link apps)
 │   ├── audio.js                 # Zero-MP3 Web Audio ambient synth & UI micro-sound engine
 │   ├── bg-shader.js             # Chinese watercolor Koi & falling water-drop pond canvas
 │   └── main.js                  # Grid renderer, category filters, sound toggle & modal controller
 ├── assets/
+│   ├── celadon.svg                      # Static watercolor wash
 │   ├── audio/acoustic-meditation-2.mp3  # CC BY 4.0 acoustic guitar track (Jason Shaw)
 │   └── thumbs/                          # Compact 16:10 project preview thumbnails
 ├── docs/screenshots/            # README preview screenshot

@@ -1,128 +1,67 @@
-/*
- * Chinese Watercolor (Shuimo) Koi & Falling Water-Drop Pond — Layer 0 Canvas
- * Serene xuan rice-paper pond featuring:
- * - Hand-painted shuimo watercolor Koi fish (Kohaku, Sumi-Sanke, Yamabuki, Ink-Jade)
- *   with smooth sinuous spines, gossamer fins, dorsal ridge, barbels, and depth shadows
- * - Falling water droplets biased toward visible open water that strike with a pearl
- *   splash and bloom into multi-ring concentric water-surface ripples
- * - Organic scalloped watercolor lotus pads with curved veins & layered lotus blossom
- * - Click-to-ripple interaction, tab-visibility pause, and reduced-motion support
- */
+/* Misty Celadon. The paper wash is CSS, the lotus layer only repaints on
+   resize, and the clear canvas between them carries the fish and rain. */
 (function () {
-  var canvas = document.getElementById("bg-shader");
-  if (!canvas) return;
-  var ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  "use strict";
+  const canvas = document.getElementById("bg-shader");
+  const plants = document.querySelector(".lotus");
+  const ctx = canvas.getContext("2d");
+  const leaves = plants.getContext("2d");
+  if (!ctx || !leaves) return;
 
-  var reducedMotion =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  var w = 1, h = 1;
-  var rafId = 0;
-  var lastTime = performance.now();
-  var nextDropAt = performance.now() + 700;
-  var lastMoveRipple = 0;
-
-  var drops = [];   // falling water droplets before hitting surface
-  var ripples = []; // expanding concentric rings on water surface
-
-  // Chinese shuimo watercolor Koi (Kohaku, Sumi-Sanke, Yamabuki Gold, Ink-Jade)
-  var KOI_SPECS = [
-    {
-      // Classic Kohaku: warm ivory body with rich cinnabar-vermilion head crown & saddles
-      x: 0.72, y: 0.27, ang: 2.86, spd: 20, scale: 1.18,
-      base: "#efe9dc",
-      patch1: "#c44532",
-      patch2: "#b43a28",
-      fin: "rgba(218, 128, 108, 0.34)",
-      dorsal: "rgba(182, 68, 50, 0.42)",
-      outline: "rgba(116, 46, 36, 0.22)",
-      phase: 0.0, turnFreq: 0.21
-    },
-    {
-      // Sumi-Sanke: misty sumi charcoal body with cinnabar shoulder & pale ink highlights
-      x: 0.075, y: 0.56, ang: -1.12, spd: 18, scale: 1.04,
-      base: "#3c4743",
-      patch1: "#c8523d",
-      patch2: "#242c29",
-      fin: "rgba(74, 88, 82, 0.30)",
-      dorsal: "rgba(38, 46, 43, 0.45)",
-      outline: "rgba(26, 34, 31, 0.24)",
-      phase: 2.1, turnFreq: 0.18
-    },
-    {
-      // Yamabuki Gold: warm amber-ochre brush Koi with luminous cream fins
-      x: 0.915, y: 0.62, ang: -1.96, spd: 19, scale: 1.10,
-      base: "#d49752",
-      patch1: "#b8682e",
-      patch2: "#f5efe1",
-      fin: "rgba(214, 158, 92, 0.34)",
-      dorsal: "rgba(176, 108, 46, 0.40)",
-      outline: "rgba(128, 78, 34, 0.20)",
-      phase: 4.0, turnFreq: 0.23
-    },
-    {
-      // Ink-Jade Shuimo Koi: pale celadon-charcoal ink wash
-      x: 0.52, y: 0.14, ang: 0.14, spd: 15, scale: 0.90,
-      base: "#5b6c65",
-      patch1: "#333f3b",
-      patch2: "#e6e2d5",
-      fin: "rgba(96, 114, 106, 0.28)",
-      dorsal: "rgba(52, 64, 60, 0.38)",
-      outline: "rgba(42, 54, 50, 0.20)",
-      phase: 1.3, turnFreq: 0.16
-    }
-  ];
-
-  var koiList = KOI_SPECS.map(function (s) {
-    return {
-      x: s.x,
-      y: s.y,
-      ang: s.ang,
-      spd: s.spd,
-      scale: s.scale,
-      base: s.base,
-      patch1: s.patch1,
-      patch2: s.patch2,
-      fin: s.fin,
-      dorsal: s.dorsal,
-      outline: s.outline,
-      phase: s.phase,
-      turnFreq: s.turnFreq,
-      tailPhase: s.phase
-    };
-  });
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motion.matches;
+  let w, h, pool, margin, heroTop, heroHeight;
+  let rafId = 0, lastTime = 0, elapsed = 0, nextDropAt = 1200, lastMoveRipple = 0;
+  let drops = [], ripples = [];
+  const tau = Math.PI * 2;
+  const { sin, cos, min, max } = Math;
+  const hero = document.querySelector(".hero");
+  const copy = hero.querySelector(".hero-copy");
+  const stats = hero.querySelector(".hero-stats");
 
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = Math.max(1, window.innerWidth);
-    h = Math.max(1, window.innerHeight);
-    var cw = Math.floor(w * dpr);
-    var ch = Math.floor(h * dpr);
-    if (canvas.width !== cw || canvas.height !== ch) {
-      canvas.width = cw;
-      canvas.height = ch;
+    const dpr = min(window.devicePixelRatio || 1, 2);
+    w = document.documentElement.clientWidth;
+    h = window.innerHeight;
+    for (const layer of [ctx, leaves]) {
+      layer.canvas.width = Math.round(w * dpr);
+      layer.canvas.height = Math.round(h * dpr);
+      layer.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const box = hero.getBoundingClientRect();
+    const text = copy.getBoundingClientRect();
+    const figures = stats.getBoundingClientRect();
+    const stacked = figures.top >= text.bottom;
+    margin = box.left;
+    heroTop = box.top + window.scrollY;
+    heroHeight = box.height;
+    // Swim in the negative space between the title and counters. On phones
+    // the counters shift left and the pool takes the other half of the row.
+    const start = stacked ? figures.right : text.right;
+    const end = stacked ? min(box.right, start + 320) : figures.left;
+    const width = max(1, end - start);
+    const height = stacked ? figures.height + 22 : box.height - 20;
+    pool = {
+      x: (start + end) / 2,
+      y: stacked ? figures.top + window.scrollY + figures.height / 2 : heroTop + box.height * .49,
+      rx: min(width * .30, height * .45),
+      ry: min(height * .295, width * .25),
+      size: max(.42, min(width / 184, height / 146))
+    };
+    drops = [];
+    ripples = [];
+    spawnRipple(pool.x, pool.y, elapsed - 1300, .56);
+    if (margin > 67) spawnRipple(margin * .55, h * .45, elapsed - 1850, .88);
+    paintGarden();
+    drawFrame(elapsed, 0);
   }
 
-  // Pick a target mostly in open pond water (hero right, left/right gutters, card edges)
   function pickOpenWaterPoint() {
-    var roll = Math.random();
-    if (roll < 0.28) {
-      // Upper-right calm pond beside hero stats
-      return { x: (0.56 + Math.random() * 0.34) * w, y: (0.12 + Math.random() * 0.24) * h };
+    if (margin < 68 || Math.random() < .48) {
+      return {x: pool.x + (Math.random() - .5) * 2 * pool.rx, y: pool.y + (Math.random() - .5) * 2 * pool.ry};
     }
-    if (roll < 0.52) {
-      // Left pond margin
-      return { x: (0.04 + Math.random() * 0.085) * w, y: (0.34 + Math.random() * 0.54) * h };
-    }
-    if (roll < 0.76) {
-      // Right pond margin
-      return { x: (0.875 + Math.random() * 0.085) * w, y: (0.32 + Math.random() * 0.54) * h };
-    }
-    // Anywhere across the pond (ripples emerge gracefully from behind frosted cards)
-    return { x: (0.12 + Math.random() * 0.76) * w, y: (0.14 + Math.random() * 0.76) * h };
+    const gap = (.22 + .58 * Math.random()) * margin;
+    return {x: Math.random() < .5 ? gap : w - gap, y: (.24 + .64 * Math.random()) * h};
   }
 
   function spawnFallingDrop(now, targetX, targetY) {
@@ -154,385 +93,326 @@
   window.addEventListener("pointerdown", function (e) {
     if (reducedMotion) return;
     if (e.target && e.target.closest && e.target.closest("a, button, .modal-dialog")) return;
-    spawnRipple(e.clientX, e.clientY, performance.now(), 1.25);
+    spawnRipple(e.clientX, e.clientY, elapsed, 1.25);
   }, { passive: true });
 
   window.addEventListener("pointermove", function (e) {
     if (reducedMotion) return;
-    var now = performance.now();
+    var now = elapsed;
     if (now - lastMoveRipple > 1150) {
       lastMoveRipple = now;
       spawnRipple(e.clientX, e.clientY, now, 0.72);
     }
   }, { passive: true });
 
-  window.addEventListener("resize", function () {
-    resize();
-    if (reducedMotion) drawFrame(performance.now(), 0);
-  }, { passive: true });
-
-  // Soft xuan rice-paper base + celadon & warm tea watercolor washes
-  function drawPaperPond() {
-    var bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#f4f1e8");
-    bg.addColorStop(0.55, "#edf0e7");
-    bg.addColorStop(1, "#e2e8de");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    // Soft jade-celadon watercolor wash (upper-left)
-    var w1 = ctx.createRadialGradient(w * 0.14, h * 0.18, 20, w * 0.14, h * 0.18, Math.max(w, h) * 0.52);
-    w1.addColorStop(0, "rgba(122, 158, 142, 0.21)");
-    w1.addColorStop(0.6, "rgba(148, 174, 160, 0.08)");
-    w1.addColorStop(1, "transparent");
-    ctx.fillStyle = w1;
-    ctx.fillRect(0, 0, w, h);
-
-    // Warm tea-amber watercolor wash (upper-right)
-    var w2 = ctx.createRadialGradient(w * 0.86, h * 0.20, 20, w * 0.86, h * 0.20, Math.max(w, h) * 0.48);
-    w2.addColorStop(0, "rgba(212, 178, 128, 0.22)");
-    w2.addColorStop(0.55, "rgba(204, 176, 134, 0.07)");
-    w2.addColorStop(1, "transparent");
-    ctx.fillStyle = w2;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle cool ink-mist pool wash (bottom-right)
-    var w3 = ctx.createRadialGradient(w * 0.68, h * 0.88, 20, w * 0.68, h * 0.88, Math.max(w, h) * 0.50);
-    w3.addColorStop(0, "rgba(92, 128, 120, 0.17)");
-    w3.addColorStop(1, "transparent");
-    ctx.fillStyle = w3;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  // Organic scalloped watercolor lotus leaf path
-  function traceOrganicPadPath(r, seed) {
-    var steps = 44;
-    var notchHalf = 0.16;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (var i = 0; i <= steps; i++) {
-      var a = notchHalf + (i / steps) * (Math.PI * 2 - notchHalf * 2);
-      var wobble =
-        1 +
-        0.042 * Math.sin(a * 5 + seed) +
-        0.024 * Math.cos(a * 9 - seed * 1.3) +
-        0.015 * Math.sin(a * 3 + seed * 0.7);
-      // Softly curve inward right near the notch edges
-      var edgeDist = Math.min(i, steps - i);
-      var notchTaper = edgeDist < 3 ? 0.86 + (edgeDist / 3) * 0.14 : 1;
-      var rad = r * wobble * notchTaper;
-      ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  // Pigment pools at the rim of each leaf. The same seed keeps the marks
+  // and glints in place when a phone's browser chrome changes height.
+  function paintGarden() {
+    const g = leaves;
+    let seed = 41;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
-    ctx.closePath();
-  }
-
-  // Hand-painted watercolor lotus pads & layered lotus blossom framing outer edges
-  function drawLotusCorners(t) {
-    var pads = [
-      { x: w * 0.042, y: h * 0.19, r: 48, rot: 0.42, seed: 1.1, inner: "rgba(116, 148, 126, 0.15)", rim: "rgba(74, 108, 90, 0.27)" },
-      { x: w * 0.036, y: h * 0.305, r: 26, rot: 2.35, seed: 2.4, inner: "rgba(126, 156, 134, 0.13)", rim: "rgba(84, 118, 98, 0.23)" },
-      { x: w * 0.945, y: h * 0.22, r: 56, rot: 3.65, seed: 3.7, inner: "rgba(110, 144, 122, 0.15)", rim: "rgba(68, 104, 86, 0.27)" },
-      { x: w * 0.892, y: h * 0.145, r: 28, rot: 1.15, seed: 4.9, inner: "rgba(124, 154, 132, 0.13)", rim: "rgba(82, 116, 98, 0.22)" },
-      { x: w * 0.050, y: h * 0.86, r: 44, rot: 5.20, seed: 6.2, inner: "rgba(114, 144, 124, 0.14)", rim: "rgba(74, 108, 90, 0.24)" },
-      { x: w * 0.942, y: h * 0.85, r: 48, rot: 2.80, seed: 7.5, inner: "rgba(108, 140, 120, 0.14)", rim: "rgba(70, 104, 88, 0.25)" }
-    ];
-
-    pads.forEach(function (pd, i) {
-      var ox = Math.sin(t * 0.30 + i * 1.4) * 3.2;
-      var oy = Math.cos(t * 0.24 + i * 1.1) * 2.4;
-      var ang = pd.rot + Math.sin(t * 0.20 + i) * 0.03;
-
-      // Soft submerged water shadow beneath lotus pad
-      ctx.save();
-      ctx.translate(pd.x + ox + 5, pd.y + oy + 8);
-      ctx.rotate(ang);
-      traceOrganicPadPath(pd.r * 0.98, pd.seed);
-      ctx.fillStyle = "rgba(46, 68, 58, 0.045)";
-      ctx.fill();
-      ctx.restore();
-
-      // Main watercolor leaf with wet-edge pooling gradient
-      ctx.save();
-      ctx.translate(pd.x + ox, pd.y + oy);
-      ctx.rotate(ang);
-
-      traceOrganicPadPath(pd.r, pd.seed);
-      var leafGrad = ctx.createRadialGradient(-pd.r * 0.12, -pd.r * 0.12, pd.r * 0.08, 0, 0, pd.r * 1.05);
-      leafGrad.addColorStop(0, pd.inner);
-      leafGrad.addColorStop(0.72, pd.inner);
-      leafGrad.addColorStop(1, pd.rim);
-      ctx.fillStyle = leafGrad;
-      ctx.fill();
-
-      // Subtle ink-wash contour
-      ctx.strokeStyle = "rgba(54, 80, 66, 0.18)";
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      // Curved organic leaf veins
-      ctx.strokeStyle = "rgba(52, 78, 64, 0.13)";
-      ctx.lineWidth = 0.75;
-      for (var v = 1; v <= 6; v++) {
-        var va = 0.42 + (v / 7) * (Math.PI * 2 - 0.84);
-        var bend = (v % 2 === 0 ? 1 : -1) * 0.14;
-        var midR = pd.r * 0.48;
-        var endR = pd.r * 0.85;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(
-          Math.cos(va + bend) * midR,
-          Math.sin(va + bend) * midR,
-          Math.cos(va) * endR,
-          Math.sin(va) * endR
-        );
-        ctx.stroke();
+    function dot(x, y, r, color) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x, y, r, 0, tau);
+      g.fill();
+    }
+    function pad(x, y, radius, rotate, light) {
+      g.save();
+      g.translate(x, y);
+      g.scale(radius, radius * .84);
+      g.rotate(rotate);
+      const phase = random() * tau;
+      const rim = new Path2D();
+      rim.moveTo(.09, 0);
+      for (let i = 0; i <= 180; i++) {
+        const a = .11 + i / 180 * (tau - .24);
+        const r = 1 + .054 * sin(a * 5 + phase) + .026 * cos(a * 11) + .013 * sin(a * 21 + phase) + random() * .018;
+        rim.lineTo(r * cos(a), r * sin(a));
       }
+      rim.closePath();
+      g.save();
+      g.translate(.026, .11);
+      g.fillStyle = "#173f3940";
+      g.fill(rim);
+      g.restore();
+      const wash = g.createRadialGradient(-.17, .08, 0, 0, 0, 1.06);
+      wash.addColorStop(0, light ? "#b2bc79e5" : "#759c74ee");
+      wash.addColorStop(.53, light ? "#88a369dd" : "#4a8167dd");
+      wash.addColorStop(.91, light ? "#749262e3" : "#386d61eb");
+      wash.addColorStop(1, light ? "#527651ef" : "#28584deb");
+      g.fillStyle = wash;
+      g.fill(rim);
+      g.clip(rim);
+      for (let v = 0; v < 14; v++) {
+        g.rotate(tau / 14);
+        const bend = .074 * sin(v + phase);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(.51, bend, 1.08, 0);
+        g.strokeStyle = "#efe7ad52";
+        g.lineWidth = .012;
+        g.stroke();
+        for (let j = 1; j <= 4; j++) {
+          g.beginPath();
+          g.moveTo(j * .18, bend * .44);
+          g.quadraticCurveTo(j * .18 + .16, .05, j * .18 + .24, .24);
+          g.strokeStyle = "#254f4438";
+          g.lineWidth = .008;
+          g.stroke();
+        }
+      }
+      for (let i = 0; i < 180; i++) {
+        const a = random() * tau, r = Math.sqrt(random());
+        dot(cos(a) * r, sin(a) * r, .006 + random() ** 4 * .13, i % 2 ? "#173a3112" : "#f0e9a51c");
+      }
+      dot(0, 0, .055, "#e6d895aa");
+      for (const [u, v, r] of [[-.44, .21, .069], [-.56, .1, .029], [.39, -.54, .038]]) {
+        dot(u, v + .014, r, "#143d3d62");
+        dot(u, v, r * .88, "#d7f2d998");
+        dot(u - r * .36, v - r * .32, r * .32, "#ffffea");
+      }
+      g.restore();
+    }
+    function lotus(x, y, r, tilt) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(tilt);
+      g.scale(r, r * .86);
+      dot(.05, .12, .83, "#2b493b2b");
+      for (let layer = 0; layer < 3; layer++) {
+        const count = 11 - layer * 2;
+        for (let i = 0; i < count; i++) {
+          g.save();
+          g.rotate(tau * (i / count + layer * .135));
+          const span = (1.1 - layer * .24) * (.89 + random() * .2);
+          g.scale(span, span);
+          const pink = g.createLinearGradient(0, 0, 1, 0);
+          pink.addColorStop(0, "#cc7367");
+          pink.addColorStop(.42, "#f7c5b2");
+          pink.addColorStop(.76, "#ffede0");
+          pink.addColorStop(1, "#da7b83");
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.bezierCurveTo(.28, -.29, .64, -.31, 1, 0);
+          g.bezierCurveTo(.61, .18, .48, .4, 0, 0);
+          g.fillStyle = pink;
+          g.fill();
+          g.lineWidth = .016;
+          g.strokeStyle = "#af4c5a66";
+          g.stroke();
+          g.beginPath();
+          g.moveTo(.2, 0);
+          g.quadraticCurveTo(.55, -.07, .97, 0);
+          g.strokeStyle = "#e389794a";
+          g.stroke();
+          g.restore();
+        }
+      }
+      dot(0, 0, .19, "#cf8936");
+      for (let i = 0; i < 24; i++) {
+        const a = tau * i / 24, d = .14 + random() * .13;
+        dot(d * cos(a), d * sin(a), .038, "#ffdd78");
+      }
+      dot(-.018, -.02, .108, "#ffe4a2");
+      g.restore();
+    }
+    const unit = min(1.25, margin / 155, h / 725);
+    const y = heroTop + heroHeight * .35;
+    const right = w - margin * .4;
+    if (margin >= 68) {
+      pad(-6, y + 51 * unit, 60 * unit, -.55, false);
+      pad(margin * .60, y - 32 * unit, 27 * unit, 1.3, true);
+      pad(margin * .26, y - 9 * unit, 55 * unit, .69, true);
+      pad(margin * .49, y + 68 * unit, 18 * unit, -.83, false);
+      pad(w - 11 * unit, y + 39 * unit, 57 * unit, -2.12, true);
+      pad(right - 41 * unit, y - 22 * unit, 33 * unit, 1.96, true);
+      pad(right + 24 * unit, y - 8 * unit, 56 * unit, -1.69, false);
+      lotus(right - 7 * unit, y + 15 * unit, 38 * unit, .25);
+      pad(w - 28 * unit, h - 32 * unit, 75 * unit, -2.75, false);
+      pad(right - 27 * unit, h - 63 * unit, 33 * unit, 1.4, true);
+      pad(12 * unit, h - 46 * unit, 54 * unit, -.71, true);
+      pad(72 * unit, h - 7 * unit, 48 * unit, -1.35, false);
+      lotus(45 * unit, h - 57 * unit, 27 * unit, -.07);
+    } else if (w >= 690) {
+      const cy = heroTop + 70;
+      pad(w - 7, cy + 33, 51, -1.82, false);
+      pad(w - 65, cy - 11, 31, 2.45, true);
+      lotus(w - 50, cy + 22, 27, .43);
+      pad(-9, heroTop + heroHeight, 28, -.55, true);
+    } else {
+      pad(w - 7, heroTop + 34, 30, 2.4, false);
+      lotus(w - 22, heroTop + 28, 16, .5);
+      pad(-9, heroTop + heroHeight, 27, -.5, true);
+    }
+    // Minute scattered flecks of warm pigment at the edges of the page.
+    for (let i = 0; i < 130; i++) {
+      const edge = margin * random();
+      dot(i % 2 ? edge : w - edge, random() * h, .4 + random() ** 4 * 1.8, i % 3 ? "#ffedb990" : "#48695769");
+    }
+  }
 
-      // Tiny dark stem hub
-      ctx.fillStyle = "rgba(58, 84, 68, 0.24)";
-      ctx.beginPath();
-      ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
+  // Ivory Kohaku, ink Sanke, and a golden Yamabuki. Coordinates for the
+  // markings are distances along and across the swimming spine.
+  const red = "#c54728", black = "#213635";
+  const kohaku = {
+    base: "#fff2d9", fin: "#fff4db", edge: "#9e5940",
+    marks: [[9, 0, 7, 7, red], [23, -4, 8, 7, "#de582f"], [33, 5, 11, 8, red],
+            [45, -3, 7, 7, red], [61, 1, 6, 4, "#dc572e"]]
+  };
+  const sanke = {
+    base: "#354a49", fin: "#607975", edge: "#253a35",
+    marks: [[13, .4, 8, 7, "#e4ddca"], [11, 2, 5, 5, red], [23, -6, 8, 8, black],
+            [33, 3, 9, 11, "#e9ddca"], [37, 4, 6, 6, "#ce5937"], [42, -5, 7, 6, black],
+            [56, 2, 6, 4, "#d8d6bf"], [65, 0, 5, 5, black]]
+  };
+  const gold = {
+    base: "#efb355", fin: "#efc37b", edge: "#95572a",
+    marks: [[10, 1, 6, 5, "#ffdf8c"], [25, 5, 12, 5, "#c3722a"],
+            [37, -5, 8, 7, "#ffe7a2"], [54, 1, 10, 6, "#cb7630"]]
+  };
 
-    // Layered Chinese watercolor lotus blossom near upper-right pad
-    var bx = w * 0.928 + Math.sin(t * 0.30 + 2.8) * 3;
-    var by = h * 0.192 + Math.cos(t * 0.24 + 2.2) * 2;
+  function drawKoi(fish, x, y, heading, size, phase, bend) {
     ctx.save();
-    ctx.translate(bx, by);
+    ctx.translate(x, y);
+    ctx.rotate(heading);
+    ctx.scale(size, size);
 
-    // Outer blush petals (8 pointed petals)
-    for (var p = 0; p < 8; p++) {
-      ctx.save();
-      ctx.rotate((p / 8) * Math.PI * 2 + Math.sin(t * 0.22) * 0.02);
-      var pg = ctx.createLinearGradient(0, 0, 24, 0);
-      pg.addColorStop(0, "rgba(248, 240, 232, 0.42)");
-      pg.addColorStop(0.65, "rgba(214, 134, 122, 0.28)");
-      pg.addColorStop(1, "rgba(182, 78, 66, 0.34)");
-      ctx.fillStyle = pg;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(12, -7.2, 24, 0);
-      ctx.quadraticCurveTo(12, 7.2, 0, 0);
-      ctx.fill();
-      ctx.restore();
+    // Anchor the spine at the shoulders. The tail follows the turn with a
+    // travelling wave of increasing amplitude, keeping each segment's length.
+    const spine = [];
+    for (let i = 0; i <= 29; i++) {
+      const u = i * 4;
+      const angle = bend * (u - 24) + .59 * (u / 112) ** 1.55 * sin(phase - u * .057);
+      const prev = spine[i - 1];
+      const c = cos(angle), s = sin(angle);
+      spine.push({x: prev ? prev.x + c * 4 : -24, y: prev ? prev.y + s * 4 : 0, c, s});
+    }
+    function point(u, v) {
+      const i = Math.floor(u / 4), a = spine[i], b = spine[i + 1], f = u / 4 - i;
+      return [a.x + (b.x - a.x) * f - a.s * v, a.y + (b.y - a.y) * f + a.c * v];
+    }
+    function stroke(path, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(path);
+    }
+    function fill(path, color) {
+      ctx.fillStyle = color;
+      ctx.fill(path);
+    }
+    function dot(u, v, r, color) {
+      const spot = new Path2D();
+      spot.arc(...point(u, v), r, 0, tau);
+      fill(spot, color);
     }
 
-    // Inner rose-vermilion petals (6 smaller offset petals)
-    for (var p2 = 0; p2 < 6; p2++) {
-      ctx.save();
-      ctx.rotate((p2 / 6) * Math.PI * 2 + 0.32 + Math.sin(t * 0.22) * 0.02);
-      var pg2 = ctx.createLinearGradient(0, 0, 16, 0);
-      pg2.addColorStop(0, "rgba(252, 244, 234, 0.45)");
-      pg2.addColorStop(1, "rgba(188, 76, 62, 0.36)");
-      ctx.fillStyle = pg2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(8, -5.2, 16.5, 0);
-      ctx.quadraticCurveTo(8, 5.2, 0, 0);
-      ctx.fill();
-      ctx.restore();
+    const widths = [0, 5.7, 7.7, 8.6, 9.4, 10.5, 11, 10.9, 10.2, 9.6, 8.5, 7.6, 6.3, 5.3, 4.6, 3.7, 3.1, 2.7, 2.2, 2, 1.8];
+    const body = new Path2D();
+    body.moveTo(...point(0, 0));
+    for (const side of [-1, 1]) {
+      for (let i = 1; i < widths.length; i++) {
+        const j = side < 0 ? i : widths.length - 1 - i;
+        const a = point(j * 4, widths[j] * side);
+        const b = point((j + side) * 4, widths[j + side] * side);
+        body.quadraticCurveTo(...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      }
+      body.lineTo(...point(side < 0 ? 80 : 0, side < 0 ? -1.8 : 0));
+    }
+    body.closePath();
+    ctx.save();
+    ctx.translate(5, 7);
+    fill(body, "#203f3821");
+    ctx.restore();
+
+    // Paired fans and the two lobes of the veil tail, with tapered rays.
+    for (const side of [-1, 1]) {
+      const sweep = 1.8 * sin(phase - .8);
+      for (const [u, v, length, span] of [[17, 7, 18, 13 + sweep], [45, 5, 12, 7], [74, 0, 38, 14]]) {
+        const fin = new Path2D();
+        const pt = (a, b) => point(u + a * length, side * (v + b * span));
+        fin.moveTo(...pt(0, 0));
+        fin.bezierCurveTo(...pt(.31, .52), ...pt(.46, 1.09), ...pt(1, 1));
+        fin.bezierCurveTo(...pt(.74, .77), ...pt(.83, .28), ...pt(.35, -.04));
+        fin.closePath();
+        fill(fin, fish.fin + "91");
+        stroke(fin, fish.edge + "67", .52);
+        for (let j = 1; j < 6; j++) {
+          const ray = new Path2D();
+          ray.moveTo(...pt(.11, .06));
+          ray.quadraticCurveTo(...pt(.48, .17 + .12 * j), ...pt(.65 + .051 * j, .16 + .145 * j));
+          stroke(ray, "#fffbdd86", .54);
+        }
+      }
     }
 
-    // Warm golden lotus stamen heart
-    ctx.fillStyle = "rgba(216, 168, 78, 0.56)";
-    ctx.beginPath();
-    ctx.arc(0, 0, 4.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(166, 114, 38, 0.45)";
-    for (var st = 0; st < 6; st++) {
-      var sa = (st / 6) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.arc(Math.cos(sa) * 5.6, Math.sin(sa) * 5.6, 1.0, 0, Math.PI * 2);
-      ctx.fill();
+    fill(body, fish.base);
+    ctx.save();
+    ctx.clip(body);
+    for (const [u, v, rx, ry, pigment] of fish.marks) {
+      const mark = new Path2D();
+      for (let i = 0; i < 27; i++) {
+        const a = i / 27 * tau, r = 1 + .19 * sin(4 * a + u) + .12 * cos(7 * a + v);
+        mark.lineTo(...point(max(0, u + rx * r * cos(a)), v + ry * r * sin(a)));
+      }
+      mark.closePath();
+      fill(mark, pigment);
+      stroke(mark, pigment + "70", 1.7);
+    }
+    // Translucent scales and a soft highlight on the back.
+    const scales = new Path2D();
+    for (let i = 0; i < 12; i++) {
+      for (let j = -2; j <= 2; j++) {
+        const u = 20 + 4 * i + (j % 2) * 2, v = j * 3.8;
+        scales.moveTo(...point(u, v - 1.8));
+        scales.quadraticCurveTo(...point(u + 3.6, v), ...point(u, v + 1.8));
+      }
+    }
+    stroke(scales, "#fff7dc48", .52);
+    const ridge = new Path2D();
+    for (let i = 5; i <= 15; i++) ridge.lineTo(spine[i].x, spine[i].y);
+    stroke(ridge, "#f4e4bb68", 2.3);
+    stroke(ridge, fish.edge + "96", .52);
+    ctx.restore();
+    stroke(body, fish.edge + "85", .65);
+    for (const side of [1, -1]) {
+      const gill = new Path2D();
+      gill.moveTo(...point(17, 2 * side));
+      gill.quadraticCurveTo(...point(17, 7 * side), ...point(13, 8 * side));
+      stroke(gill, fish.edge + "a1", .63);
+      dot(8.4, side * 6.2, 1.58, "#ebce99");
+      dot(8.4, side * 6.2, 1.24, "#15251f");
+      dot(8.05, side * 6 - .18, .42, "#fff");
+      const whisker = new Path2D();
+      whisker.moveTo(...point(1.6, 2 * side));
+      whisker.quadraticCurveTo(-29, 6 * side, ...point(.9, 9 * side));
+      stroke(whisker, fish.edge + "ae", .58);
     }
     ctx.restore();
   }
 
-  // Smooth curve through an array of {x, y} points using quadratic midpoints
-  function traceSmoothCurve(points, moveFirst) {
-    if (moveFirst) ctx.moveTo(points[0].x, points[0].y);
-    else ctx.lineTo(points[0].x, points[0].y);
-    for (var i = 1; i < points.length - 1; i++) {
-      var mx = (points[i].x + points[i + 1].x) * 0.5;
-      var my = (points[i].y + points[i + 1].y) * 0.5;
-      ctx.quadraticCurveTo(points[i].x, points[i].y, mx, my);
+  function swim(t) {
+    // Offset the pair by half a lap, curving their spines into the turn.
+    [kohaku, sanke].forEach(function (fish, i) {
+      const a = t * .225 + Math.PI * i - 1.94 + .19 * sin(t * .41 + i * 2.6);
+      const dx = -pool.rx * sin(a), dy = pool.ry * cos(a);
+      const size = pool.size * (i ? .81 : 1);
+      const turn = pool.rx * pool.ry / Math.hypot(dx, dy) ** 3;
+      drawKoi(fish, pool.x + pool.rx * cos(a), pool.y + pool.ry * sin(a),
+        Math.atan2(-dy, -dx), size, t * 2.36 + i * 2.2, -min(.019, turn * size));
+    });
+    if (margin < 68) return;
+    for (const side of [1, -1]) {
+      const a = t * .132 + (side === 1 ? 0 : Math.PI + .34);
+      const rx = margin * .17, ry = h * .36;
+      const x = margin * .49 + rx * cos(a);
+      const angle = Math.atan2(-ry * cos(a), -side * rx * sin(a));
+      drawKoi(side === 1 ? gold : sanke, side === 1 ? w - x : x, h * .55 + ry * sin(a),
+        angle, min(margin / 120, 1.35), t * 2.04 + side, .006 * cos(t * .81 + side));
     }
-    var last = points[points.length - 1];
-    ctx.lineTo(last.x, last.y);
-  }
-
-  // Draw one hand-painted watercolor Koi with sinuous spine, gossamer fins, markings, and shadow
-  function drawKoi(k, dt, t) {
-    if (!reducedMotion && dt > 0) {
-      k.ang += Math.sin(t * k.turnFreq + k.phase) * 0.32 * dt;
-      k.tailPhase += dt * (2.5 + k.spd * 0.042);
-
-      var px = k.x * w + Math.cos(k.ang) * k.spd * dt;
-      var py = k.y * h + Math.sin(k.ang) * k.spd * dt;
-
-      var margin = 135;
-      if (px < -margin) px = w + margin;
-      if (px > w + margin) px = -margin;
-      if (py < -margin) py = h + margin;
-      if (py > h + margin) py = -margin;
-      k.x = px / w;
-      k.y = py / h;
-    }
-
-    var cx = k.x * w;
-    var cy = k.y * h;
-    var s = k.scale;
-
-    function renderFish(isShadow) {
-      ctx.save();
-      ctx.translate(cx + (isShadow ? 12 * s : 0), cy + (isShadow ? 16 * s : 0));
-      ctx.rotate(k.ang);
-      ctx.scale(s, s);
-
-      // 9-segment graceful sinuous spine (elongated authentic Koi silhouette)
-      var segLen = 8.2;
-      var radii = [6.2, 9.5, 10.2, 9.0, 7.2, 5.2, 3.5, 2.1, 1.1];
-      var pts = [];
-      for (var i = 0; i < radii.length; i++) {
-        var wave = Math.sin(k.tailPhase - i * 0.52) * (i * i * 0.22);
-        pts.push({ x: 24 - i * segLen, y: wave, r: radii[i] });
-      }
-
-      // Swept translucent pectoral fins fanning at shoulders (segment 1-2)
-      var p1 = pts[1];
-      var finSweep = Math.sin(k.tailPhase - 0.5) * 0.14;
-      [-1, 1].forEach(function (side) {
-        ctx.save();
-        ctx.translate(p1.x - 1, p1.y + side * 6.5);
-        ctx.rotate(side * (0.58 + finSweep));
-        ctx.fillStyle = isShadow ? "rgba(38, 52, 46, 0.045)" : k.fin;
-        ctx.beginPath();
-        ctx.moveTo(4, 0);
-        ctx.quadraticCurveTo(-4, side * 14, -18, side * 13);
-        ctx.quadraticCurveTo(-15, side * 4, -4, side * 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
-
-      // Delicate smaller ventral fins further back (segment 4)
-      var p4 = pts[4];
-      [-1, 1].forEach(function (side) {
-        ctx.save();
-        ctx.translate(p4.x, p4.y + side * 4.5);
-        ctx.rotate(side * (0.72 + finSweep * 0.8));
-        ctx.fillStyle = isShadow ? "rgba(38, 52, 46, 0.035)" : k.fin;
-        ctx.beginPath();
-        ctx.moveTo(2, 0);
-        ctx.quadraticCurveTo(-4, side * 8.5, -11, side * 7.5);
-        ctx.quadraticCurveTo(-8, side * 2, -2, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
-
-      // Flowing translucent twin-lobed gossamer veil tail
-      var tailBase = pts[pts.length - 1];
-      var tailSwing = Math.sin(k.tailPhase - 3.8) * 11.5;
-      var tailMid = tailSwing * 0.55;
-      ctx.fillStyle = isShadow ? "rgba(38, 52, 46, 0.055)" : k.fin;
-      ctx.beginPath();
-      ctx.moveTo(tailBase.x + 2, tailBase.y);
-      ctx.quadraticCurveTo(tailBase.x - 12, tailBase.y + tailMid - 12, tailBase.x - 30, tailBase.y + tailSwing - 15);
-      ctx.quadraticCurveTo(tailBase.x - 18, tailBase.y + tailMid, tailBase.x - 29, tailBase.y + tailSwing + 15);
-      ctx.quadraticCurveTo(tailBase.x - 12, tailBase.y + tailMid + 12, tailBase.x + 2, tailBase.y);
-      ctx.closePath();
-      ctx.fill();
-
-      // Build smooth left & right body contour arrays
-      var leftPts = [{ x: pts[0].x + 7.5, y: pts[0].y }];
-      var rightPts = [];
-      for (var j = 0; j < pts.length; j++) {
-        leftPts.push({ x: pts[j].x, y: pts[j].y - pts[j].r });
-      }
-      for (var j2 = pts.length - 1; j2 >= 0; j2--) {
-        rightPts.push({ x: pts[j2].x, y: pts[j2].y + pts[j2].r });
-      }
-      rightPts.push({ x: pts[0].x + 7.5, y: pts[0].y });
-
-      ctx.beginPath();
-      traceSmoothCurve(leftPts, true);
-      traceSmoothCurve(rightPts, false);
-      ctx.closePath();
-
-      if (isShadow) {
-        ctx.fillStyle = "rgba(36, 52, 46, 0.068)";
-        ctx.fill();
-      } else {
-        // Base watercolor ink fill
-        ctx.globalAlpha = 0.64;
-        ctx.fillStyle = k.base;
-        ctx.fill();
-
-        // Clip inside body to paint organic shuimo Kohaku/Sanke markings cleanly
-        ctx.save();
-        ctx.clip();
-
-        // Tancho / head crown & shoulder brush blotch
-        ctx.globalAlpha = 0.62;
-        ctx.fillStyle = k.patch1;
-        ctx.beginPath();
-        ctx.ellipse(pts[0].x + 1, pts[0].y, 7.2, 5.0, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.globalAlpha = 0.56;
-        ctx.beginPath();
-        ctx.ellipse(pts[2].x - 1, pts[2].y - 1.5, 11.5, 6.8, -0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Secondary rear saddle patch
-        ctx.globalAlpha = 0.50;
-        ctx.fillStyle = k.patch2;
-        ctx.beginPath();
-        ctx.ellipse(pts[5].x, pts[5].y + 1, 8.2, 4.6, 0.12, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-
-        // Delicate brush outline around body
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = k.outline;
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
-
-        // Subtle curved dorsal fin brush stroke along spine (segments 2 -> 6)
-        ctx.strokeStyle = k.dorsal;
-        ctx.lineWidth = 2.0;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(pts[2].x, pts[2].y);
-        ctx.quadraticCurveTo(pts[4].x, pts[4].y + Math.sin(k.tailPhase - 2.0) * 2.2, pts[6].x, pts[6].y);
-        ctx.stroke();
-
-        // Tiny sumi-ink eyes & delicate Koi barbels near snout
-        ctx.fillStyle = "rgba(28, 34, 32, 0.62)";
-        ctx.beginPath();
-        ctx.arc(pts[0].x + 2.2, pts[0].y - 4.3, 1.15, 0, Math.PI * 2);
-        ctx.arc(pts[0].x + 2.2, pts[0].y + 4.3, 1.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = k.outline;
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x + 6.4, pts[0].y - 2.2);
-        ctx.quadraticCurveTo(pts[0].x + 10.5, pts[0].y - 5.2, pts[0].x + 8.5, pts[0].y - 8.2);
-        ctx.moveTo(pts[0].x + 6.4, pts[0].y + 2.2);
-        ctx.quadraticCurveTo(pts[0].x + 10.5, pts[0].y + 5.2, pts[0].x + 8.5, pts[0].y + 8.2);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    renderFish(true);
-    renderFish(false);
   }
 
   // Draw falling water droplets + surface splash crown + concentric water ripples
@@ -631,45 +511,36 @@
   }
 
   function drawFrame(now, dt) {
-    var t = now * 0.001;
-    drawPaperPond();
-    for (var i = 0; i < koiList.length; i++) {
-      drawKoi(koiList[i], dt, t);
-    }
+    ctx.clearRect(0, 0, w, h);
+    swim(now / 1000);
     drawDropsAndRipples(dt, now);
-    drawLotusCorners(t);
   }
 
   function loop(now) {
-    var dt = Math.min(0.05, Math.max(0, (now - lastTime) * 0.001));
-    lastTime = now;
-    resize();
-    drawFrame(now, dt);
-    if (!reducedMotion && !document.hidden) {
-      rafId = window.requestAnimationFrame(loop);
+    const delta = now - lastTime;
+    if (delta >= 1000 / 30 - 1) {
+      const step = min(delta, 60);
+      elapsed += step;
+      lastTime = now;
+      drawFrame(elapsed, step / 1000);
     }
+    rafId = requestAnimationFrame(loop);
   }
 
-  document.addEventListener("visibilitychange", function () {
-    if (reducedMotion) return;
-    if (document.hidden) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-    } else if (!rafId) {
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(loop);
-    }
-  });
+  function syncPlayback() {
+    cancelAnimationFrame(rafId);
+    reducedMotion = motion.matches;
+    lastTime = performance.now();
+    if (!reducedMotion && !document.hidden) rafId = requestAnimationFrame(loop);
+  }
 
+  // Fonts and line wrapping can change the pool even without a window resize.
+  const layout = new ResizeObserver(resize);
+  layout.observe(hero);
+  layout.observe(stats);
   resize();
-  // Seed initial ripples & a visible falling water droplet in open pond margins
-  var t0 = performance.now();
-  spawnRipple(w * 0.80, h * 0.34, t0 - 1100, 1.05);
-  spawnRipple(w * 0.085, h * 0.45, t0 - 1900, 0.95);
-  spawnRipple(w * 0.91, h * 0.56, t0 - 650, 0.90);
-  spawnFallingDrop(t0, w * 0.65, h * 0.24);
-  drawFrame(t0, 0);
-  if (!reducedMotion) {
-    rafId = window.requestAnimationFrame(loop);
-  }
+  window.addEventListener("resize", resize, {passive: true});
+  document.addEventListener("visibilitychange", syncPlayback);
+  motion.addEventListener("change", syncPlayback);
+  syncPlayback();
 })();

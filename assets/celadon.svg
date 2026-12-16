@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" preserveAspectRatio="none">
+  <!-- A single stationary pigment layer. Turbulence breaks soft brush edges into blooms. -->
+  <defs>
+    <filter id="wash" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="22" result="ink"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".007 .013" numOctaves="5" seed="14"/>
+      <feDisplacementMap in="ink" scale="178" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#wash)">
+    <path fill="#447467" opacity=".34" d="M-70 0 Q104 20 186 52 T340 105 Q150 98 101 248 T-42 399Z"/>
+    <path fill="#ffedc7" opacity=".28" d="M-45 260 Q75 382 369 265 T841 115 Q656 256 387 318 T-32 465Z"/>
+    <path fill="#486f63" opacity=".32" d="M1250 -50 Q933 24 922 155 T684 251 Q876 274 1094 167 L1237 295Z"/>
+    <path fill="#35685d" opacity=".35" d="M-54 497 Q117 394 105 618 T473 933 L-62 897Z"/>
+    <path fill="#224f53" opacity=".32" d="M1260 285 Q1111 414 1145 554 T809 888 L1257 910Z"/>
+    <path fill="#f9d697" opacity=".26" d="M1260 437 Q1158 525 1040 510 T930 720 Q1131 655 1255 583Z"/>
+    <path fill="#d9ddb5" opacity=".26" d="M-30 697 Q160 558 316 653 T584 604 Q368 770 150 739 T-21 818Z"/>
+  </g>
+</svg>

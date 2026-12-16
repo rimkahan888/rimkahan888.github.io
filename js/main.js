@@ -242,21 +242,16 @@
       thumbWrap.setAttribute("aria-label", "Inspect " + p.name);
       thumbWrap.appendChild(buildMedia(p));
 
-      var overlay = document.createElement("div");
-      overlay.className = "thumb-overlay";
-
       var numPill = document.createElement("span");
       numPill.className = "num-pill";
       numPill.textContent = p.num || "";
-      overlay.appendChild(numPill);
+      numPill.setAttribute("aria-hidden", "true");
 
       var st = statusInfo(p);
       var badge = document.createElement("span");
       badge.className = st.cls;
       badge.textContent = st.label;
-      overlay.appendChild(badge);
 
-      thumbWrap.appendChild(overlay);
       thumbWrap.addEventListener("mouseenter", function () {
         if (audio) audio.playHover();
       });
@@ -278,7 +273,9 @@
       var h3 = document.createElement("h3");
       h3.className = "card-title";
       h3.textContent = p.name;
+      titleRow.appendChild(numPill);
       titleRow.appendChild(h3);
+      titleRow.appendChild(badge);
 
       var tags = document.createElement("ul");
       tags.className = "tags";
