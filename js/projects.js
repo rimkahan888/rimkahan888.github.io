@@ -57,8 +57,8 @@ globalThis.PORTFOLIO_PROJECTS = [
     detail:
       "Zero-dependency Terraform Associate (004) exam prep app featuring 54 challenging IaC questions, Explain & Simulate tabs with interactive CLI walk-throughs, localStorage mastery tracking, resizable card/panel sliders, and distraction-free Simple Mode.",
     tags: ["Terraform", "IaC", "HTML/JS"],
-    repo: "https://github.com/rimkahan888/terraform004",
-    live: "https://rimkahan888.github.io/terraform004/weak-questions/",
+    repo: "https://github.com/rimkahan888/terraform-practice-lab",
+    live: "https://rimkahan888.github.io/terraform-practice-lab/",
   },
   {
     num: "05",
